@@ -1,6 +1,6 @@
 # Inverse PINNs for Vegetation Drag project page
 
-`index.html` is the interactive project page for **Inverse Physics-Informed Neural Networks for Flow Prediction and Vegetation Drag Estimation with the Shallow Water Equations with Sparse Measurements** (Danial Goodarzi, Abdolmajid Mohammadian and Soroush Abolfathi; manuscript in preparation).
+`index.html` is the interactive project page for **Inverse Physics-Informed Neural Networks for Flow Prediction and Vegetation Drag Estimation with the Shallow Water Equations with Sparse Measurements** (Danial Goodarzi and Abdolmajid Mohammadian; manuscript in preparation).
 
 ## Interactive modules
 

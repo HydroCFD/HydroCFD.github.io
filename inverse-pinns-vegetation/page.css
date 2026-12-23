@@ -122,7 +122,7 @@
 .fbar-val { text-align: right; font-family: var(--serif); font-style: italic; font-size: 0.98rem; color: var(--ink); }
 
 /* ---------- team, code box & citations ---------- */
-.team { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+.team { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--ink); max-width: 760px; }
 .team li { padding: 26px 24px 30px 0; }
 .team li + li { padding-left: 24px; border-left: 1px solid var(--rule); }
 .team h3 { font-size: 1.5rem; font-weight: 400; margin-bottom: 8px; }
