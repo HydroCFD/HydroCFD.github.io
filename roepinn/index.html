@@ -168,7 +168,7 @@
 
           <!-- Control volume rectangle D_i -->
           <rect x="200" y="128" width="160" height="128" fill="rgba(228,87,46,0.08)" stroke="#141414" stroke-width="1.5"/>
-          <text x="212" y="150" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#141414">D_i = [x_i &minus; &Delta;x, x_i + &Delta;x] &times; [t_i &minus; &Delta;t, t_i + &Delta;t]</text>
+          <text x="212" y="150" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#141414">D_i = [x_i &minus; &Delta;x_i, x_i + &Delta;x_i] &times; [t_i^&minus;, t_i^+]</text>
 
           <!-- Left and right Roe flux faces -->
           <line x1="200" y1="128" x2="200" y2="256" stroke="#e4572e" stroke-width="3"/>
@@ -216,7 +216,7 @@
         </div>
         <ul class="ticks">
           <li><strong>Roe&ndash;Harten upwind dissipation:</strong> Characteristic wave decomposition (&lambda;&#771;<sub>1,2</sub> = <i>u&#771;</i> &mp; <i>c&#771;</i>) supplies the minimal admissible upwind stabilization per wave family, regularized by Harten&rsquo;s quadratic entropy fix (&delta; = 0.1 <i>c&#771;</i>) near sonic transitions.</li>
-          <li><strong>Well-balanced lake-at-rest wall pressure:</strong> A face-split discretization of the lateral wall-pressure source <i>S<sub>w</sub></i> cancels the width-induced pressure-flux difference in stagnant water to machine precision (~2 &times; 10<sup>&minus;14</sup>).</li>
+          <li><strong>Well-balanced lake-at-rest wall pressure:</strong> A face-split discretization of the lateral wall-pressure source <i>S<sub>w</sub></i> cancels the width-induced pressure-flux difference in the flat-bed momentum residual at rest to machine precision (~2 &times; 10<sup>&minus;14</sup>), while keeping bedform equilibrium below 3 &times; 10<sup>&minus;5</sup>.</li>
           <li><strong>Fourier encoding &amp; physical output transforms:</strong> Deterministic spatial&ndash;temporal Fourier features mitigate spectral bias, while <i>h&#770;</i> = softplus(<i>z</i><sub>1</sub>) + <i>h</i><sub>min</sub> guarantees strict depth positivity and real Roe celerities throughout training.</li>
           <li><strong>CFL-consistent two-stage optimization:</strong> Global &Delta;<i>t</i> is updated per batch from the fastest wave speed (Co<sub>max</sub> = 0.45), with Adam warm-up and main stages followed by L-BFGS refinement down to ~10<sup>&minus;6</sup> total loss.</li>
         </ul>
@@ -311,7 +311,7 @@
       <li>
         <span class="n">1</span>
         <h3>Prismatic dam break (Stoker exact)</h3>
-        <p>Horizontal frictionless channel (<i>L</i> = 20.7 m, <i>B</i> = 1.40 m, <i>h<sub>L</sub></i> = 0.30 m, <i>h<sub>R</sub></i> = 0.101 m). Reproduces the exact Stoker (1957) rarefaction wave, intermediate state, and shock trajectory with 1.34% mean relative <i>L</i><sub>2</sub> depth error.</p>
+        <p>Horizontal frictionless channel (<i>L</i> = 20.7 m, <i>B</i> = 1.40 m, <i>h<sub>L</sub></i> = 0.30 m, <i>h<sub>R</sub></i> = 0.101 m). Reproduces the exact Stoker (1957) rarefaction wave, intermediate state, and shock trajectory with 1.34% mean relative <i>L</i><sub>2</sub> depth error (5.39% velocity error).</p>
       </li>
       <li>
         <span class="n">2</span>
@@ -336,7 +336,7 @@
       <li>
         <span class="n">6</span>
         <h3>Dry-bed wetting front (Ritter exact)</h3>
-        <p>Local wet&ndash;dry Roe wave-speed bounding and Rusanov rarefaction-tip blending resolve dam-break propagation over an initially dry bed with 0.68% mean <i>L</i><sub>2</sub> depth error against the exact Ritter (1892) solution and &lt;0.07% volume drift.</p>
+        <p>Local wet&ndash;dry Roe wave-speed bounding and Rusanov rarefaction-tip blending resolve dam-break propagation over an initially dry bed with 0.68% mean <i>L</i><sub>2</sub> depth error (1.62% velocity error where <i>h</i> &gt; 1 cm), front position within 0.07 m of the exact Ritter (1892) solution, and &lt;0.07% volume drift.</p>
       </li>
     </ul>
 

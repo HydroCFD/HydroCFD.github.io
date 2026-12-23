@@ -10,13 +10,13 @@
 <link rel="icon" href="../favicon.ico">
 <meta property="og:title" content="Inverse PINNs for Flow Prediction and Vegetation Drag Estimation from Sparse Measurements">
 <meta property="og:description" content="Map-aware inverse PINNs and boundary-paired measurement stations reconstruct 1D/2D shallow-water flows and canopy drag without discharge or boundary conditions.">
-<meta property="og:image" content="https://hydrocfd.github.io/inverse-pinns-vegetation/assets/video_abstract_poster.webp?v=20261223e">
+<meta property="og:image" content="https://hydrocfd.github.io/inverse-pinns-vegetation/assets/video_abstract_poster.webp?v=20261223f">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css?v=20261223a">
-<link rel="stylesheet" href="page.css?v=20261223e">
+<link rel="stylesheet" href="page.css?v=20261223f">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -109,12 +109,12 @@
     </div>
 
     <figure class="movie reveal">
-      <video id="va-film" controls playsinline preload="metadata" poster="assets/video_abstract_poster.webp?v=20261223e" aria-label="Video abstract: Inverse PINNs for Vegetated Shallow Water Flows">
-        <source src="assets/video_abstract_PINNs4.mp4?v=20261223e" type="video/mp4">
+      <video id="va-film" controls playsinline preload="metadata" poster="assets/video_abstract_poster.webp?v=20261223f" aria-label="Video abstract: Inverse PINNs for Vegetated Shallow Water Flows">
+        <source src="assets/video_abstract_PINNs4.mp4?v=20261223f" type="video/mp4">
       </video>
       <figcaption><span>Video abstract</span> Inverse physics-informed neural networks for flow prediction and vegetation drag estimation with the shallow water equations from sparse measurements (1080p, 1 min 20 s).</figcaption>
     </figure>
-    <p class="downloads reveal">Download MP4: <a href="assets/video_abstract_PINNs4.mp4?v=20261223e" download>video_abstract_PINNs4.mp4 (1080p, 38.5 MB)</a></p>
+    <p class="downloads reveal">Download MP4: <a href="assets/video_abstract_PINNs4.mp4?v=20261223f" download>video_abstract_PINNs4.mp4 (1080p, 38.5 MB)</a></p>
   </div>
 </section>
 
@@ -135,19 +135,19 @@
     <div class="stat-strip reveal">
       <div class="stat-item">
         <span class="stat-num">0.5&ndash;0.6%</span>
-        <span class="stat-cap">Uniform canopy drag error from 5 noise-free points in 1D (0.5%) and 2D (0.6%)</span>
+        <span class="stat-cap">Uniform canopy drag error from 5 noise-free points in 1D (0.52%) and 2D (0.62%)</span>
       </div>
       <div class="stat-item">
-        <span class="stat-num">3.8&ndash;4.0%</span>
-        <span class="stat-cap">2D central-patch &amp; bank-strip drag error from 50 boundary-paired gauges (vs. ~44% random)</span>
+        <span class="stat-num">3.0&ndash;4.0%</span>
+        <span class="stat-cap">Single-patch &amp; bank-strip drag error from 50 paired gauges (3.8% central patch vs. 44.2% random)</span>
       </div>
       <div class="stat-item">
-        <span class="stat-num">61,000+</span>
-        <span class="stat-cap">Inverse PINN trainings and 6,100+ classical FV calibrations across 1D &amp; seven 2D layouts</span>
+        <span class="stat-num">61,077</span>
+        <span class="stat-cap">Inverse PINN trainings and 6,182 classical FV calibrations across 1D &amp; seven 2D layouts</span>
       </div>
       <div class="stat-item">
-        <span class="stat-num">2&ndash;6%</span>
-        <span class="stat-cap">Flume validation: ~2% depth error (1D canopy) and 3&ndash;6% unused-station velocity error (2D patch)</span>
+        <span class="stat-num">2.2% / 3.3%</span>
+        <span class="stat-cap">Flume validation: 2.2% (1.8 mm) 1D depth error and 3.3&ndash;6.0% 2D unused-station velocity error</span>
       </div>
     </div>
 
@@ -270,7 +270,7 @@
       </div>
 
       <canvas class="gl-3d" id="layouts-gl" aria-label="Interactive 3D vegetated channel showing selected canopy layout, flow particles, Fisher information surface, and gauge stations"></canvas>
-      <div class="layout-note" id="layout-note">Finite rectangular island in mid-channel creates an upstream backwater pool and twin lateral acceleration jets carrying 78% of Fisher information.</div>
+      <div class="layout-note" id="layout-note">Finite rectangular island in mid-channel creates an upstream backwater pool and twin lateral acceleration jets carrying 75% of Fisher information outside the canopy.</div>
 
       <div class="metrics-panel">
         <div class="metric"><div class="m-label">Vegetated area fraction <i>c</i></div><div class="m-value" id="m-c">0.10</div></div>
@@ -367,7 +367,7 @@
         </div>
       </div>
       <canvas class="bias-cv" id="bias-cv" aria-label="Interactive visualization of remote-sensing canopy outline error showing high-velocity open-water rim effect versus naive area ratio"></canvas>
-      <figcaption><span>Field survey rule</span> Drag the slider from &minus;2 to +2 grid cells (cell width 5 m). Assigning a 2-cell rim of fast open-channel water to the canopy forces &lambda;&#770; downward by 21&ndash;40% across all six 2D layouts (far exceeding the &minus;12% to &minus;16% area ratio), whereas omitting a slow interior rim shifts &lambda;&#770; by only +5% to +12%. Because depth and velocity <i>L</i><sub>2</sub> misfits stay virtually unchanged (~2.6% and ~5.0%), canopy edges must be surveyed to better than two cells (~10 m) prior to inversion.</figcaption>
+      <figcaption><span>Field survey rule</span> Drag the slider from &minus;2 to +2 grid cells (&Delta;<i>y</i> = 5 m across, &Delta;<i>x</i> = 8.3 m along). Assigning a 2-cell rim of fast open-channel water to the canopy underestimates &lambda;&#770; by 21&ndash;40% across all six 2D layouts at 500 gauges (far exceeding the &minus;12% to &minus;16% area ratio on the strip and patch), whereas omitting a 2-cell interior rim overestimates &lambda;&#770; by +5% to +14% with paired gauges. Because depth and velocity <i>L</i><sub>2</sub> misfits stay virtually unchanged (2.6% vs. 2.7% and 4.9% vs. 5.2% on the strip), canopy edges must be surveyed to better than two cells (10 m across and 17 m along the channel) prior to inversion.</figcaption>
     </figure>
   </div>
 </section>
@@ -391,13 +391,13 @@
         <div class="flume-bars" aria-label="1D flume water-line difference comparison">
           <div class="fbar-row"><span class="fbar-lbl">Inverse PINN (4 gauges, no Q)</span><div class="fbar-track"><div class="fbar-fill pinn" style="width:36%"></div></div><span class="fbar-val">1.8 mm</span></div>
           <div class="fbar-row"><span class="fbar-lbl">Camera vs. point-gauge floor</span><div class="fbar-track"><div class="fbar-fill olive" style="width:40%"></div></div><span class="fbar-val">2.0 mm</span></div>
-          <div class="fbar-row"><span class="fbar-lbl">PINN (3 gauges, 1 withheld)</span><div class="fbar-track"><div class="fbar-fill" style="width:86%"></div></div><span class="fbar-val">~8.5 mm</span></div>
+          <div class="fbar-row"><span class="fbar-lbl">PINN (3 gauges, 1 withheld)</span><div class="fbar-track"><div class="fbar-fill" style="width:86%"></div></div><span class="fbar-val">8.6 mm</span></div>
         </div>
       </div>
       <div>
         <span class="n">2D</span>
         <h3>Bank-attached patch flume (Kang et al., 2026)</h3>
-        <p>Trained on 50 velocity stations around a lateral cylinder patch (121 total stations), the map-aware inverse PINN predicts streamwise velocity at the 71 withheld stations to <strong>3.3% relative <i>L</i><sub>2</sub> error</strong> (0.6 cm/s RMSE), outperforming a classical finite-volume solver calibrated with known inflow and outlet stage (5.2%). When all 64 wake stations are withheld, enforcing the SWEs cuts wake error more than fourfold.</p>
+        <p>Trained on 50 velocity stations distributed across the flume with a bank-attached cylinder patch (121 total stations), the map-aware inverse PINN predicts streamwise velocity at the 71 withheld stations to <strong>3.3% relative <i>L</i><sub>2</sub> error</strong> (0.6 cm/s RMSE), outperforming a classical finite-volume solver calibrated with known inflow and outlet stage (5.2%). When all 64 wake stations are withheld, enforcing the SWEs cuts wake error more than fourfold.</p>
         <div class="flume-bars" aria-label="2D flume unused-station velocity error comparison">
           <div class="fbar-row"><span class="fbar-lbl">Inverse PINN (50 stations, no Q)</span><div class="fbar-track"><div class="fbar-fill pinn" style="width:10%"></div></div><span class="fbar-val">3.3%</span></div>
           <div class="fbar-row"><span class="fbar-lbl">Classical FV (known Q &amp; BCs)</span><div class="fbar-track"><div class="fbar-fill olive" style="width:16%"></div></div><span class="fbar-val">5.2%</span></div>
@@ -536,6 +536,6 @@
 
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <script src="../js/site.js?v=20261111c"></script>
-<script type="module" src="main.js?v=20261223d"></script>
+<script type="module" src="main.js?v=20261223f"></script>
 </body>
 </html>

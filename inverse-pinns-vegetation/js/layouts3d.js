@@ -29,7 +29,7 @@ export const LAYOUTS = {
     name: 'Central patch (400 × 200 m)',
     c: '0.10', phi: '0.914', vmax: '0.51 m/s',
     errRnd: '44.2% ± 25.9%', errPair: '3.8% ± 2.2%',
-    note: 'Finite rectangular island in mid-channel creates an upstream backwater pool and twin lateral acceleration jets carrying 78% of Fisher information.',
+    note: 'Finite rectangular island in mid-channel creates an upstream backwater pool and twin lateral acceleration jets carrying 75% of Fisher information outside the canopy.',
     pieces: [{ type: 'rect', x0: -1.4, x1: 1.4, z0: -1.12, z1: 1.12, edges: ['L', 'R', 'T', 'B'] }]
   },
   circle: {
@@ -42,8 +42,8 @@ export const LAYOUTS = {
   twostrips: {
     name: 'Two bank strips (2 × 1000 × 100 m)',
     c: '0.24', phi: '0.878', vmax: '0.39 m/s',
-    errRnd: '47.6% ± 14.3%', errPair: '5.3% (designed) / 6.3% (100 paired)',
-    note: 'Symmetric riparian corridors funneling flow into a fast central core.',
+    errRnd: '47.6% ± 14.3%', errPair: '11.0% (50) / 5.3% (designed)',
+    note: 'Symmetric riparian corridors funneling flow into a fast central core (69% of Fisher information outside the two strips; 4.1% error at 250 paired points).',
     pieces: [
       { type: 'rect', x0: -3.5, x1: 3.5, z0: -2.22, z1: -1.12, edges: ['L', 'R', 'B'] },
       { type: 'rect', x0: -3.5, x1: 3.5, z0:  1.12, z1:  2.22, edges: ['L', 'R', 'T'] }
@@ -63,8 +63,8 @@ export const LAYOUTS = {
   groynes: {
     name: 'Staggered groynes (4 alternating bank patches)',
     c: '0.10', phi: '0.893', vmax: '0.79 m/s',
-    errRnd: '69.7% (50) / 18.0% (250)', errPair: '6.5% (250 paired) / 4.2% (500)',
-    note: 'Alternating bank-attached vegetation groynes force strong meandering slalom flow (|v|_max = 0.79 m/s) requiring interior coverage in all four pieces.',
+    errRnd: '69.7% ± 9.0%', errPair: '15.3% (100) / 6.5% (250 paired)',
+    note: 'Alternating bank-attached vegetation groynes force strong meandering slalom flow (|v|_max = 0.79 m/s; 86% of Fisher information outside the canopy).',
     pieces: [
       { type: 'rect', x0: -4.2, x1: -3.4, z0: -2.22, z1: -0.1, edges: ['L', 'R', 'B'] },
       { type: 'rect', x0: -1.6, x1: -0.8, z0:  0.1,  z1:  2.22, edges: ['L', 'R', 'T'] },

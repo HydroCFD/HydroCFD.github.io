@@ -9,8 +9,8 @@ const SCENARIOS = {
   paired: {
     label: 'Central patch · 50 paired (map-aware)',
     mapAware: true,
-    lamFinal: [0.1038, 0.1052, 0.1114], // 0%, 10%, 20% noise
-    errStr: ['3.8%', '5.2%', '11.4%'],
+    lamFinal: [0.0962, 0.0934, 0.0874], // Table 2: 3.8%, 6.6%, 12.6% error at 0%, 10%, 20% noise
+    errStr: ['3.8%', '6.6%', '12.6%'],
     diagFinal: [0.24, 0.34, 0.52],
     obsEnd: [-4.3, -2.6, -2.0],
     eqEnd: [-4.1, -3.5, -3.1]
@@ -18,8 +18,8 @@ const SCENARIOS = {
   random: {
     label: 'Central patch · 50 random (coord-only)',
     mapAware: false,
-    lamFinal: [0.0558, 0.0530, 0.0490],
-    errStr: ['44.2%', '47.0%', '51.0%'],
+    lamFinal: [0.0558, 0.0535, 0.0505], // Table 1: 44.2% at 0% noise
+    errStr: ['44.2%', '46.5%', '49.5%'],
     diagFinal: [1.82, 1.95, 2.15],
     obsEnd: [-4.4, -2.6, -2.0],
     eqEnd: [-2.4, -2.2, -2.0]
@@ -27,8 +27,8 @@ const SCENARIOS = {
   uniform: {
     label: 'Uniform 2D canopy · 5 gauges',
     mapAware: true,
-    lamFinal: [0.1006, 0.1012, 0.1023],
-    errStr: ['0.6%', '1.2%', '2.3%'],
+    lamFinal: [0.10062, 0.10088, 0.10130], // Table S-grid2d: 0.62%, 0.88%, 1.30% at 0%, 10%, 20% noise
+    errStr: ['0.62%', '0.88%', '1.30%'],
     diagFinal: [0.06, 0.12, 0.21],
     obsEnd: [-4.8, -2.7, -2.1],
     eqEnd: [-4.7, -4.0, -3.6]
@@ -36,9 +36,9 @@ const SCENARIOS = {
   multi: {
     label: 'Three patches · 250 paired (map-aware)',
     mapAware: true,
-    lamFinal: [0.1040, 0.1035, 0.1054],
-    errStr: ['4.0%', '3.5%', '5.4%'],
-    diagFinal: [0.31, 0.38, 0.55],
+    lamFinal: [0.0960, 0.0970, 0.0960], // Table S-gnoise: 4.0%, 3.0%, 4.0% at 0%, 10%, 20% noise
+    errStr: ['4.0%', '3.0%', '4.0%'],
+    diagFinal: [0.31, 0.35, 0.48],
     obsEnd: [-4.1, -2.5, -1.95],
     eqEnd: [-3.9, -3.4, -3.0]
   }

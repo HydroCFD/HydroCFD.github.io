@@ -4,8 +4,8 @@
 // live two-phase PINN training simulator, remote-sensing outline bias explorer,
 // and citation copy buttons.
 import { motion, setPaused } from '../js/3d/loop.js';
-import { initTrainer } from './js/trainer.js?v=20261223d';
-import { initMapBias } from './js/mapbias.js?v=20261223d';
+import { initTrainer } from './js/trainer.js?v=20261223f';
+import { initMapBias } from './js/mapbias.js?v=20261223f';
 
 const root = document.documentElement;
 const toggle = document.getElementById('motion-toggle');
@@ -32,15 +32,15 @@ try {
 } catch { webglOk = false; }
 
 if (webglOk) {
-  import('../js/3d/vegpinn.js?v=20261223d')
+  import('../js/3d/vegpinn.js?v=20261223f')
     .then(m => m.initVegPinn(document.getElementById('hero-gl'), { shift: 5.3 }))
     .catch(err => console.error('Hero 3D scene error:', err));
 
-  import('./js/story.js?v=20261223d')
+  import('./js/story.js?v=20261223f')
     .then(m => m.initStory(document.getElementById('story-gl'), document.getElementById('story-steps')))
     .catch(err => console.error('3D scroll story error:', err));
 
-  import('./js/layouts3d.js?v=20261223d')
+  import('./js/layouts3d.js?v=20261223f')
     .then(m => m.initLayouts3D(document.getElementById('layouts-scene')))
     .catch(err => console.error('3D layouts lab error:', err));
 } else {

@@ -39,8 +39,8 @@ const HUD_STATES = [
   { stage: '50 random gauges',    lam: '0.056 /m', note: 'coord-only PINN',        err: '44.2%', pct: 22, diag: 'ratio 1.8 (flagged)' },
   { stage: 'Fisher info ρ(x)',    lam: '69–86%',   note: 'outside canopy',         err: 'design', pct: 50, diag: 'upstream + corners' },
   { stage: 'Paired rule (o—•)',   lam: '15 pairs', note: '1.5 cells out & in',     err: 'sampled', pct: 50, diag: 'edge Δh & v captured' },
-  { stage: 'Map-aware Phase B',   lam: '0.104 /m', note: 'true λ = 0.100 /m',      err: '3.8%', pct: 52, diag: 'converged (w_eq = 1)' },
-  { stage: 'Wake & diagnostic',   lam: '0.104 /m', note: 'wake L₂ = 7.6%',         err: '3.8%', pct: 52, diag: 'ratio 0.24 (trusted)' }
+  { stage: 'Map-aware Phase B',   lam: '0.096 /m', note: 'true λ = 0.100 /m',      err: '3.8%', pct: 48, diag: 'converged (w_eq = 1)' },
+  { stage: 'Wake & diagnostic',   lam: '0.096 /m', note: 'wake L₂ = 7.6%',         err: '3.8%', pct: 48, diag: 'ratio 0.24 (trusted)' }
 ];
 
 function flowVel(x, z) {

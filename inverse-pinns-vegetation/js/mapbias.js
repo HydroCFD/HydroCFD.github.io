@@ -16,24 +16,26 @@ export function initMapBias(rootEl) {
   let dCells = 2.0; // Start at +2 cells (+10 m too wide) to immediately showcase the striking bias!
 
   function computeMetrics(dc) {
-    // Central patch 400 x 200 m, cell spacing dy = 5 m, dx = 8.3 m
-    // Area ratio bias: A_true / A_model - 1
-    const areaRatio = 1 / ((1 + 0.042 * dc) * (1 + 0.05 * dc)) - 1;
+    // Central patch 400 x 200 m, cell spacing dy = 5 m, dx = 8.33 m (Table S-gmaperr & Table S-gmaperr6):
+    // Area ratio bias: A_true / A_model - 1 (-16.1% at +2 cells, +21.6% at -2 cells on central patch; -12.3% / +31.6% on bank strip)
+    const areaRatio = 1 / ((1 + 0.0417 * dc) * (1 + 0.05 * dc)) - 1;
     const areaBiasPct = areaRatio * 100;
 
-    // Actual PINN bias (asymmetric because drag ~ u^2 and outer open-channel water is fast!)
-    // Matches manuscript: dc = +2 -> -23% (patch) to -35% (strip); dc = 0 -> ~0% (|err| 3.7%); dc = -2 -> +8.4% (patch) / +12% (strip)
+    // Actual PINN signed bias at 500 paired gauges on central patch (Table S-gmaperr6):
+    // dc = +2 -> -23.1% (-23% to -40% across all 6 layouts); dc = -2 -> +7.8% (+5.0% to +13.7% across all 6 layouts)
     let pinnBiasPct;
-    if (dc >= 0) {
-      pinnBiasPct = -14.5 * Math.pow(dc, 1.12); // dc=2 -> -31.5% (middle of -23% patch and -35% strip)
+    if (dc > 0.02) {
+      pinnBiasPct = -10.7 * Math.pow(dc, 1.11); // dc=2.0 -> -23.1%
+    } else if (dc < -0.02) {
+      pinnBiasPct = 3.77 * Math.pow(Math.abs(dc), 1.05); // dc=-2.0 -> +7.8%
     } else {
-      pinnBiasPct = 4.9 * Math.pow(Math.abs(dc), 1.05); // dc=-2 -> +10.1% (middle of +8.4% and +12%)
+      pinnBiasPct = 0.0;
     }
 
     const lamHat = 0.100 * (1 + pinnBiasPct / 100);
-    // Data-fit L2 errors stay remarkably flat (~2.6% depth, ~4.9-5.2% velocity) regardless of map error!
-    const depthL2 = 2.65 - 0.03 * dc;
-    const velL2 = 5.10 - 0.08 * dc;
+    // Data-fit L2 errors stay virtually unchanged (Section 3.3.3: 2.6% vs 2.7% depth, 4.9% vs 5.2% velocity)
+    const depthL2 = 2.65 - 0.025 * dc;
+    const velL2 = 5.05 - 0.075 * dc;
     return { areaBiasPct, pinnBiasPct, lamHat, depthL2, velL2 };
   }
 
@@ -157,7 +159,7 @@ export function initMapBias(rootEl) {
 
     ctx.fillStyle = '#141414';
     ctx.font = '600 11.5px "Public Sans", sans-serif';
-    ctx.fillText('EFFECT ON ESTIMATED DRAG AT 500 GAUGES', rx, ry + 10);
+    ctx.fillText('CENTRAL PATCH AT 500 GAUGES (6 LAYOUTS: −23% TO −40% AT +2)', rx, ry + 10);
 
     const midX = rx + rw * 0.52;
     const scale = (rw * 0.44) / 40; // +-40% full scale

@@ -10,7 +10,7 @@
 <link rel="icon" href="../favicon.ico">
 <meta property="og:title" content="Physics-Informed Neural Networks for Shallow-Water Hydraulics">
 <meta property="og:description" content="Control-volume RoePINN for shock-dominated dam-break and flood waves, and map-aware inverse PINNs for estimating vegetation drag from sparse gauges.">
-<meta property="og:image" content="https://hydrocfd.github.io/inverse-pinns-vegetation/assets/video_abstract_poster.webp">
+<meta property="og:image" content="https://hydrocfd.github.io/inverse-pinns-vegetation/assets/video_abstract_poster.webp?v=20261223f">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,9 +120,9 @@
           <p>A map-aware inverse PINN benchmark for reconstructing flow depth and velocity and estimating the canopy-drag parameter &lambda; = C<sub>D</sub>a from sparse, noisy observations.</p>
           <ul>
             <li>Infers canopy drag and 1D/2D flow fields without inflow discharge, boundary conditions or a mesh</li>
-            <li>Map-aware input I(x, y) and boundary-paired gauges cut 50-point patch drag error from ~44% to ~4%</li>
+            <li>Map-aware input I(x, y) and boundary-paired gauges cut 50-point patch drag error from 44.2% to 3.8%</li>
             <li>Fisher information maps and a self-contained PINN sensitivity network guide gauge placement</li>
-            <li>Assessed across 61,000+ PINN trainings, two laboratory flumes, and an embedded video abstract</li>
+            <li>Assessed across 61,077 PINN trainings, 6,182 classical calibrations, and two laboratory flumes</li>
           </ul>
           <span class="go">Open the inverse PINN page</span>
         </span>
@@ -236,7 +236,7 @@
           <tr>
             <th>Headline accuracy</th>
             <td>Reduces relative <i>L</i><sub>2</sub> error by <b>~59% in depth</b> and <b>~62% in velocity</b> vs. standard PINN; &lt;0.9% depth error on Bellos flume; 0.67% on trapezoidal channel; 0.68% on dry-bed Ritter problem.</td>
-            <td>Uniform canopy &lambda; to <b>0.5&ndash;0.6%</b> from 5 points; 2D patch &amp; strip &lambda; to <b>3.8&ndash;4.0%</b> from 50 paired points (vs. 44% random); laboratory flume depth to <b>~2%</b> and unused-station velocity to <b>3&ndash;6%</b>.</td>
+            <td>Uniform canopy &lambda; to <b>0.5&ndash;0.6%</b> from 5 points; 2D patch &amp; strip &lambda; to <b>3.0&ndash;4.0%</b> from 50 paired points (vs. 34&ndash;45% random) and all six 2D layouts to <b>1.8&ndash;6.5%</b> at 250 paired points; flume depth to <b>2.2% (1.8 mm)</b> and unused-station velocity to <b>3&ndash;6%</b>.</td>
           </tr>
           <tr>
             <th>Authors</th>
