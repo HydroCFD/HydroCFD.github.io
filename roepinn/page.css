@@ -1,0 +1,94 @@
+/* ==========================================================
+   RoePINN forward shock-capturing page: rules for this page only.
+   Shared tokens, menu, hero, sections and footer are in ../css/site.css.
+   ========================================================== */
+#method, #benchmarks, #code { background: var(--paper-2); }
+
+@media (min-width: 821px) {
+  .hero-caption { left: max(32px, calc((100% - var(--wrap)) / 2 + 32px)); }
+  .hero-key, .motion-toggle { right: max(32px, calc((100% - var(--wrap)) / 2 + 32px)); }
+}
+
+/* ---------- schematics & equations ---------- */
+.schem { border: 1px solid var(--ink); background: var(--paper); padding: 18px 20px; }
+.schem svg { display: block; width: 100%; height: auto; }
+.schem figcaption { margin-top: 12px; }
+.eq-box { margin-top: 22px; padding: 16px 20px; border: 1px solid var(--ink); background: var(--paper); font-family: var(--serif); font-size: 1.12rem; line-height: 1.75; color: var(--ink); }
+.eq-box .eq-label { display: block; font-family: var(--sans); font-style: normal; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+
+/* ---------- interactive shock comparison canvas ---------- */
+.scene { position: relative; border: 1px solid var(--ink); background: var(--paper); margin-top: 52px; }
+.lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 13px 18px; border-bottom: 1px solid var(--ink); background: var(--paper-3); }
+.hud-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.seg { display: inline-grid; grid-template-columns: repeat(3, auto); border: 1px solid var(--ink); }
+.seg button { font: 500 0.86rem var(--sans); padding: 7px 14px; border: 0; background: var(--paper); color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button:hover { background: var(--paper-2); }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.time-scrub { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 0.86rem; color: var(--ink-2); }
+.time-scrub input[type=range] { width: 150px; }
+.time-scrub span { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--ink); min-width: 48px; }
+.shock-cv { display: block; width: 100%; height: 340px; border-bottom: 1px solid var(--ink); background: var(--paper); }
+.scene figcaption { padding: 14px 18px; }
+
+/* ---------- closure table ---------- */
+.table-wrap { border: 1px solid var(--ink); background: var(--paper); overflow-x: auto; margin-top: 32px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+.data-table th, .data-table td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--rule); }
+.data-table tr:last-child td, .data-table tr:last-child th { border-bottom: 0; }
+.data-table thead th { font-family: var(--sans); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink); background: var(--paper-3); border-bottom: 1px solid var(--ink); }
+.data-table td { font-family: var(--serif); font-size: 1.05rem; color: var(--ink-2); }
+.data-table td:first-child { font-family: var(--sans); font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.data-table td + td, .data-table th + th { border-left: 1px solid var(--rule); }
+
+/* ---------- white background inside plates for manuscript figures ---------- */
+.plate.white { background: #fff; padding: 14px; }
+.geom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+
+/* ---------- stat strip ---------- */
+.stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--ink); background: var(--paper); margin-top: 44px; }
+.stat-item { padding: 20px 22px; }
+.stat-item + .stat-item { border-left: 1px solid var(--rule); }
+.stat-num { display: block; font-family: var(--serif); font-style: italic; font-size: 2.3rem; line-height: 1.05; color: var(--red); margin-bottom: 6px; }
+.stat-cap { font-size: 0.88rem; color: var(--ink-2); line-height: 1.45; }
+
+/* ---------- team & citations ---------- */
+.team { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--ink); max-width: 760px; }
+.team li { padding: 26px 24px 30px 0; }
+.team li + li { padding-left: 24px; border-left: 1px solid var(--rule); }
+.team h3 { font-size: 1.5rem; font-weight: 400; margin-bottom: 8px; }
+.team p { font-size: 0.92rem; color: var(--ink-2); }
+
+.repo-box { max-width: 780px; padding: 24px 28px; border: 1px solid var(--ink); border-left: 4px solid var(--red); background: var(--paper); margin-bottom: 44px; }
+.repo-box .kind { display: block; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
+.repo-box h3 { font-size: 1.45rem; font-weight: 400; margin-bottom: 8px; }
+.repo-box p { font-size: 0.95rem; color: var(--ink-2); }
+
+.cite-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--ink); }
+.cite-card { padding: 26px 26px 28px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.cite-card:nth-child(even) { padding-left: 26px; border-left: 1px solid var(--rule); }
+.cite-card h3 { font-size: 1.3rem; font-weight: 400; margin-bottom: 10px; }
+.cite-text { font-size: 0.95rem; color: var(--ink-2); line-height: 1.6; overflow-wrap: anywhere; }
+.cite-card details { margin-top: 12px; }
+.cite-card summary { cursor: pointer; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.cite-card pre { margin-top: 10px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--rule); font: 0.78rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cite-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.copy { font: 500 0.84rem var(--sans); padding: 7px 14px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.copy:hover { background: var(--ink); color: var(--paper); }
+.copy.done { background: var(--red); border-color: var(--red); color: var(--paper); }
+
+@media (max-width: 960px) {
+  .geom-grid { grid-template-columns: 1fr; }
+  .stat-strip { grid-template-columns: repeat(2, 1fr); }
+  .stat-item:nth-child(3) { border-left: 0; }
+  .stat-item:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 820px) {
+  .time-scrub { margin-left: 0; width: 100%; }
+  .time-scrub input[type=range] { flex: 1; }
+  .shock-cv { height: 290px; }
+  .team, .cite-grid, .stat-strip { grid-template-columns: 1fr; }
+  .team li, .team li + li, .cite-card:nth-child(even) { padding-left: 0; border-left: 0; }
+  .team li { border-bottom: 1px solid var(--rule); }
+  .stat-item + .stat-item { border-left: 0; border-top: 1px solid var(--rule); }
+}

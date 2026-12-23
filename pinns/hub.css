@@ -1,0 +1,50 @@
+/* PINNs hub: forward shock-capturing and inverse parameter-estimation problems. */
+.scale-actions { gap: 14px 16px; }
+.btn-ghost { background: var(--paper); color: var(--ink); }
+.btn-ghost:hover { color: var(--paper); }
+
+/* ---------- the two problem cards ---------- */
+.scales { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ink); background: var(--paper); }
+.scale-card { display: grid; grid-template-rows: auto 1fr; text-decoration: none; color: var(--ink); transition: background .25s; }
+.scale-card + .scale-card { border-left: 1px solid var(--ink); }
+.scale-card:hover { background: var(--paper-2); color: var(--ink); }
+.scale-img { display: block; height: 310px; padding: 20px 26px; border-bottom: 1px solid var(--rule); overflow: hidden; background: #fff; }
+.scale-img img { width: 100%; height: 100%; object-fit: contain; transition: transform .7s var(--ease); }
+.scale-card:hover .scale-img img { transform: scale(1.035); }
+.scale-body { display: flex; flex-direction: column; padding: 28px 32px 34px; }
+.scale-tag { font-size: 0.76rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+.scale-tag span { font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--ink-3); margin-left: 8px; font-size: 0.85rem; }
+.scale-card h3 { font-size: 2.2rem; font-weight: 300; margin: 8px 0 12px; line-height: 1.12; }
+.scale-card p { color: var(--ink-2); }
+.scale-card ul { list-style: none; margin: 18px 0 0; border-top: 1px solid var(--rule); }
+.scale-card li { position: relative; padding: 9px 0 9px 20px; border-bottom: 1px solid var(--rule); font-size: 0.94rem; }
+.scale-card li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.scale-card .go { align-self: flex-start; margin-top: auto; padding-top: 22px; font-size: 0.95rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+.scale-card .go::after { content: " \2192"; }
+
+/* ---------- side-by-side comparison table ---------- */
+.comp-wrap { border: 1px solid var(--ink); background: var(--paper); overflow-x: auto; }
+.comp-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.comp-table th, .comp-table td { text-align: left; vertical-align: top; padding: 16px 22px; border-bottom: 1px solid var(--rule); }
+.comp-table tr:last-child th, .comp-table tr:last-child td { border-bottom: 0; }
+.comp-table thead th { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; color: var(--ink); background: var(--paper-3); border-bottom: 1px solid var(--ink); }
+.comp-table thead th span { display: block; font-family: var(--sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+.comp-table tbody th { width: 210px; font-family: var(--sans); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); background: var(--paper-3); }
+.comp-table td + td, .comp-table thead th + th { border-left: 1px solid var(--rule); }
+.comp-table tbody th + td { border-left: 1px solid var(--ink); }
+.comp-table td { color: var(--ink-2); line-height: 1.55; }
+.comp-table td b { color: var(--ink); font-weight: 600; }
+
+/* ---------- duality schematic ---------- */
+.duality-schem { margin-bottom: 40px; border: 1px solid var(--ink); background: var(--paper); padding: 20px 24px 16px; }
+.duality-schem svg { display: block; width: 100%; height: auto; }
+.duality-schem figcaption { margin-top: 12px; }
+
+@media (max-width: 900px) {
+  .scales { grid-template-columns: 1fr; }
+  .scale-card + .scale-card { border-left: 0; border-top: 1px solid var(--ink); }
+  .scale-img { height: 240px; }
+  .scale-body { padding: 22px 20px 26px; }
+  .comp-table th, .comp-table td { padding: 12px 14px; font-size: 0.88rem; }
+  .comp-table tbody th { width: 130px; }
+}

@@ -349,6 +349,8 @@ input[type=range] { width: 100%; accent-color: var(--red); }
 .pfeat .go, .pothers .go { display: inline-block; margin-top: 14px; font-size: 0.92rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; color: var(--ink); }
 .pfeat .go::after, .pothers .go::after { content: " \2192"; }
 .pfeat { display: grid; grid-template-columns: 0.9fr 1fr 1fr; border: 1px solid var(--ink); background: var(--paper); }
+.pfeat + .pfeat { margin-top: 28px; }
+.pscale-img.white { background: #fff; padding: 10px; }
 .pfeat-head { padding: 32px 30px 34px; border-right: 1px solid var(--ink); }
 .pfeat-head h3 { font-size: 2.1rem; font-weight: 300; margin: 10px 0 12px; }
 .pfeat-head h3 a { text-decoration: none; color: var(--ink); }

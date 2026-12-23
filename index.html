@@ -56,7 +56,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261111l">
+<link rel="stylesheet" href="css/site.css?v=20261223a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -81,6 +81,14 @@
           <a href="microplastics/index.html">Overview of the two scales</a>
           <a href="microplastic-simulator/index.html"><b>Large scale</b>Ariake Sea</a>
           <a href="vegetated-channel-microplastics/index.html"><b>Small scale</b>Vegetated channels</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top" href="pinns/index.html">PINNs</a>
+        <div class="nav-sub">
+          <a href="pinns/index.html">Overview of the two problems</a>
+          <a href="roepinn/index.html"><b>Forward problem</b>Shock-capturing RoePINN</a>
+          <a href="inverse-pinns-vegetation/index.html"><b>Inverse problem</b>Vegetation drag from sparse data</a>
         </div>
       </div>
       <a href="flood-modeling/index.html">Flood Modeling</a>
@@ -151,7 +159,7 @@
         <span class="numeral">II</span>
         <div>
           <h2>Projects</h2>
-          <p class="lede">My work is organised into three projects, each with its own page. The largest of these follows microplastics at two scales, from a laboratory channel with vegetation to a whole coastal sea, and the other two develop fast prediction tools for treatment wetlands and for dense discharges.</p>
+          <p class="lede">My work is organised into four projects, each with its own pages. Two major programmes track microplastics across two spatial scales on GPUs and embed shallow-water physics into neural networks for shock-dominated and vegetated flows, while two companion projects provide fast prediction tools for treatment wetlands and dense discharges.</p>
         </div>
       </header>
 
@@ -183,10 +191,37 @@
         </a>
       </div>
 
+      <div class="pfeat reveal">
+        <div class="pfeat-head">
+          <span class="tag">Project 2</span>
+          <h3><a href="pinns/index.html">Physics-informed neural networks</a></h3>
+          <p>Shallow-water conservation laws and canopy hydraulics embedded into neural networks, from data-free dam-break shock propagation to inverse drag estimation from sparse gauges.</p>
+          <a class="go" href="pinns/index.html">Open the PINNs project</a>
+          <ul class="pfeat-more">
+            <li><a href="inverse-pinns-vegetation/index.html#video-abstract">Video abstract: inverse PINNs in vegetated flows</a></li>
+            <li><a href="roepinn/index.html#shock-demo">Interactive dam-break shock comparison</a></li>
+          </ul>
+        </div>
+        <a class="pscale" href="roepinn/index.html">
+          <span class="pscale-img white"><img src="pinns/assets/roepinn-channel.webp" alt="Conceptual variable-width trapezoidal river reach and cross-section variables in RoePINN" loading="lazy" width="1200" height="746"></span>
+          <span class="kind">Forward problem <span>under review</span></span>
+          <h4>RoePINN: control-volume Roe&ndash;Harten PINN for shock-dominated shallow water flows</h4>
+          <p>Resolves dam-break bores, wet&ndash;dry fronts and river flood waves in rectangular and trapezoidal channels without a mesh or labeled data.</p>
+          <span class="go">Open the RoePINN page</span>
+        </a>
+        <a class="pscale" href="inverse-pinns-vegetation/index.html">
+          <span class="pscale-img white"><img src="pinns/assets/inverse-vegetation.webp" alt="Schematic of vegetated shallow-water flow with boundary-paired measurement stations" loading="lazy" width="1200" height="969"></span>
+          <span class="kind">Inverse problem <span>in preparation</span></span>
+          <h4>Map-aware inverse PINNs for flow prediction and vegetation drag from sparse gauges</h4>
+          <p>Infers canopy drag &lambda; = C<sub>D</sub>a and 1D/2D flow fields without inflow discharge or boundary conditions, using boundary-paired stations and Fisher information.</p>
+          <span class="go">Open the inverse PINN page</span>
+        </a>
+      </div>
+
       <ul class="pothers reveal">
         <li>
           <a href="constructed-wetland-surrogate/index.html">
-            <span class="tag">Project 2</span>
+            <span class="tag">Project 3</span>
             <h3>Constructed wetland surrogate</h3>
             <p>A GPU-accelerated CFD and machine-learning framework for rapid prediction of hydraulic efficiency and full residence-time distributions in constructed wetlands and waste stabilization ponds.</p>
             <span class="go">Open the project</span>
@@ -194,7 +229,7 @@
         </li>
         <li>
           <a href="dense-jet-simulator/index.html">
-            <span class="tag">Project 3</span>
+            <span class="tag">Project 4</span>
             <h3>Dense jet simulator</h3>
             <p>An interactive integral model of an inclined dense jet, from the terminal rise and the return point to the density current along the bed, with crossflow, stratification and depth effects.</p>
             <span class="go">Open the simulator</span>
@@ -236,10 +271,10 @@
         </li>
         <li>
           <span class="n">4</span>
-          <h3>Turbulence &amp; Data-Driven Modeling</h3>
-          <p>Large eddy simulation of turbidity currents and treatment units, and machine-learning
-            surrogates for environmental prediction, bridging high-fidelity simulation and
-            practical engineering models.</p>
+          <h3>Turbulence, Physics-Informed &amp; Data-Driven Modeling</h3>
+          <p>Large eddy simulation of turbidity currents and treatment units, shock-capturing and
+            inverse physics-informed neural networks (PINNs) for shallow-water flows, and
+            machine-learning surrogates bridging high-fidelity simulation and engineering models.</p>
         </li>
       </ul>
     </div>
@@ -309,6 +344,9 @@
         <li><a href="microplastics/index.html">Microplastics</a></li>
         <li><a href="microplastic-simulator/index.html">Large scale: the Ariake Sea</a></li>
         <li><a href="vegetated-channel-microplastics/index.html">Small scale: vegetated channels</a></li>
+        <li><a href="pinns/index.html">PINNs</a></li>
+        <li><a href="roepinn/index.html">Forward PINN: RoePINN</a></li>
+        <li><a href="inverse-pinns-vegetation/index.html">Inverse PINN: vegetation drag</a></li>
         <li><a href="flood-modeling/index.html">Flood modeling</a></li>
         <li><a href="constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a></li>
         <li><a href="dense-jet-simulator/index.html">Dense jet simulator</a></li>

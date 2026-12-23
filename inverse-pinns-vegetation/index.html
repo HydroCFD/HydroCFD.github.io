@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inverse PINNs for Vegetated Shallow-Water Flows | Danial Goodarzi</title>
+<meta name="description" content="Map-aware inverse physics-informed neural networks for flow prediction and vegetation canopy-drag estimation with the 1D and 2D shallow water equations from sparse and noisy measurements.">
+<meta name="theme-color" content="#f2ede3">
+<link rel="canonical" href="https://hydrocfd.github.io/inverse-pinns-vegetation/index.html">
+<link rel="icon" href="../favicon.ico">
+<meta property="og:title" content="Inverse PINNs for Flow Prediction and Vegetation Drag Estimation from Sparse Measurements">
+<meta property="og:description" content="Map-aware inverse PINNs and boundary-paired measurement stations reconstruct 1D/2D shallow-water flows and canopy drag without discharge or boundary conditions.">
+<meta property="og:image" content="https://hydrocfd.github.io/inverse-pinns-vegetation/assets/video_abstract_poster.webp">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=20261223a">
+<link rel="stylesheet" href="page.css?v=20261223b">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html">Danial Goodarzi</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
+    <nav id="site-links" aria-label="Main navigation">
+      <div class="nav-group">
+        <a class="nav-top" href="../index.html#research">Research</a>
+        <div class="nav-sub">
+          <a href="../index.html#research">Research areas</a>
+          <a href="../index.html#projects">All projects</a>
+          <a href="../constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a>
+          <a href="../dense-jet-simulator/index.html">Dense jet simulator</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top" href="../microplastics/index.html">Microplastics</a>
+        <div class="nav-sub">
+          <a href="../microplastics/index.html">Overview of the two scales</a>
+          <a href="../microplastic-simulator/index.html"><b>Large scale</b>Ariake Sea</a>
+          <a href="../vegetated-channel-microplastics/index.html"><b>Small scale</b>Vegetated channels</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top active" href="../pinns/index.html">PINNs</a>
+        <div class="nav-sub">
+          <a href="../pinns/index.html">Overview of the two problems</a>
+          <a href="../roepinn/index.html"><b>Forward problem</b>Shock-capturing RoePINN</a>
+          <a href="../inverse-pinns-vegetation/index.html" class="active" aria-current="page"><b>Inverse problem</b>Vegetation drag from sparse data</a>
+        </div>
+      </div>
+      <a href="../flood-modeling/index.html">Flood Modeling</a>
+      <a href="../publications.html">Publications</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="nav-progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <canvas class="hero-gl" id="hero-gl" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="hero-content">
+    <p class="overline crumb"><a href="../pinns/index.html">PINNs</a> <span>/ Inverse problem: vegetation drag from sparse data</span></p>
+    <h1>Inferring vegetation <em>drag</em> and flow from sparse gauges.</h1>
+    <hr>
+    <p class="hero-title">Inverse physics-informed neural networks for flow prediction and vegetation drag estimation with the shallow water equations with sparse measurements</p>
+    <p class="hero-authors">Danial Goodarzi, Abdolmajid Mohammadian and Soroush Abolfathi &middot; <em>Manuscript in preparation</em></p>
+    <div class="actions">
+      <a class="btn" href="#video-abstract">Watch the video abstract <span aria-hidden="true">&rarr;</span></a>
+      <a class="textlink" href="#story">Follow the 3D discovery story</a>
+    </div>
+  </div>
+  <figure class="hero-key" aria-hidden="true">
+    <span class="key-dot olive"></span> canopy patch (I = 1)
+    <span class="key-dot red"></span> paired gauge &amp; acceleration
+    <span class="key-dot blue"></span> open channel
+  </figure>
+  <p class="hero-caption">Depth-averaged flow pooling upstream of and deflecting around an emergent vegetation patch, sampled by boundary-paired gauges across the canopy edge.</p>
+  <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+</section>
+
+<!-- ================= I. VIDEO ABSTRACT ================= -->
+<section class="sec" id="video-abstract">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">I</span>
+      <div>
+        <h2>Video abstract</h2>
+        <p class="lede">An eight-part visual walkthrough (1:20) covering the shallow-water vegetation inverse problem, the seven 2D channel configurations, why sparse random gauges fail on partial canopies, the map-aware network and boundary-paired rule, Fisher information design, and laboratory flume validation.</p>
+      </div>
+    </header>
+
+    <div class="va-chapters reveal" role="group" aria-label="Video abstract chapters">
+      <button type="button" data-va-time="0" aria-pressed="true"><b>1</b>Core problem</button>
+      <button type="button" data-va-time="9.1" aria-pressed="false"><b>2</b>2D SWE physics</button>
+      <button type="button" data-va-time="19.1" aria-pressed="false"><b>3</b>2D layouts</button>
+      <button type="button" data-va-time="34.6" aria-pressed="false"><b>4</b>Random failure</button>
+      <button type="button" data-va-time="43.85" aria-pressed="false"><b>5</b>Map-aware + pairs</button>
+      <button type="button" data-va-time="56.85" aria-pressed="false"><b>6</b>Fisher info map</button>
+      <button type="button" data-va-time="65.85" aria-pressed="false"><b>7</b>Lab flumes</button>
+      <button type="button" data-va-time="74.1" aria-pressed="false"><b>8</b>Design rules</button>
+    </div>
+
+    <figure class="movie reveal">
+      <video id="va-film" controls playsinline preload="metadata" poster="assets/video_abstract_poster.webp" aria-label="Video abstract: Inverse PINNs for Vegetated Shallow Water Flows">
+        <source src="assets/video_abstract_PINNs4.mp4" type="video/mp4">
+      </video>
+      <figcaption><span>Video abstract</span> Inverse physics-informed neural networks for flow prediction and vegetation drag estimation with the shallow water equations from sparse measurements (1080p, 1 min 20 s).</figcaption>
+    </figure>
+    <p class="downloads reveal">Download MP4: <a href="assets/video_abstract_PINNs4.mp4" download>video_abstract_PINNs4.mp4 (1080p, 39.2 MB)</a></p>
+  </div>
+</section>
+
+<!-- ================= II. CORE INVERSE PROBLEM ================= -->
+<section class="sec" id="overview">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">II</span>
+      <div>
+        <h2>Canopy resistance without discharge or boundary conditions</h2>
+      </div>
+    </header>
+    <div class="cols reveal">
+      <p class="dropcap">Aquatic and floodplain vegetation adds stem drag that decelerates the flow, raises upstream flood stages, and controls residence time in constructed treatment wetlands. Because stem drag coefficients vary with velocity, density, and season, remote sensing can map where a canopy sits and how tall it is, yet cannot measure its hydrodynamic resistance directly. Classical calibration and variational data assimilation require a computational mesh together with known inflow discharge and boundary conditions&mdash;quantities rarely rated along vegetated reaches.</p>
+      <p>This study develops a comprehensive benchmark for <strong>inverse physics-informed neural networks</strong> that infer the physically based canopy-drag parameter &lambda; = <i>C<sub>D</sub>a</i> (and, when unknown, the submerged canopy height <i>h</i><sub>veg</sub> or edge location) simultaneously with the 1D or 2D flow field (<i>h</i>, <i>u</i>, <i>v</i>) from sparse, noisy observations alone, using only bed elevation <i>z<sub>b</sub></i>, Manning roughness <i>n</i>, and the canopy map <i>I</i>(<i>x</i>, <i>y</i>).</p>
+    </div>
+
+    <div class="stat-strip reveal">
+      <div class="stat-item">
+        <span class="stat-num">0.5&ndash;0.6%</span>
+        <span class="stat-cap">Uniform canopy drag error from 5 noise-free points in 1D (0.5%) and 2D (0.6%)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">3.8&ndash;4.0%</span>
+        <span class="stat-cap">2D central-patch &amp; bank-strip drag error from 50 boundary-paired gauges (vs. ~44% random)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">61,000+</span>
+        <span class="stat-cap">Inverse PINN trainings and 6,100+ classical FV calibrations across 1D &amp; seven 2D layouts</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">2&ndash;6%</span>
+        <span class="stat-cap">Flume validation: ~2% depth error (1D canopy) and 3&ndash;6% unused-station velocity error (2D patch)</span>
+      </div>
+    </div>
+
+    <details class="fig-drawer reveal">
+      <summary>Graphical summary &amp; shallow-water canopy resistance schematics</summary>
+      <div class="fig-drawer-body">
+        <img src="assets/graphical-abstract.webp" alt="Three-panel graphical summary of the map-aware inverse PINN and boundary-paired rule" loading="lazy" width="1800" height="720" style="margin-bottom:20px">
+        <img src="assets/physics-schematic.webp" alt="Longitudinal submerged and emergent canopy resistance balance and plan-view flow deflection around a finite patch" loading="lazy" width="1800" height="1454">
+        <figcaption><span>Schematics</span> Three-panel study overview (top) and depth-averaged stem-array resistance <i>S<sub>v</sub></i> = &lambda;<i>I h<sub>v</sub> u</i>|<i>u</i>| / (2<i>gh</i>) across submerged and emergent canopies with plan-view flow adjustment (bottom).</figcaption>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= III. STICKY 3D SCROLL STORY ================= -->
+<section class="sec life" id="story">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">III</span>
+      <div>
+        <h2>How sparse gauges reveal a hidden canopy drag</h2>
+        <p class="lede">Scroll through the six stages of the inverse problem, from the failure of sparse random gauges on a finite canopy patch to Fisher information mapping, boundary-paired placement, and unmeasured wake reconstruction.</p>
+      </div>
+    </header>
+  </div>
+
+  <div class="life-body">
+    <div class="life-stage" aria-hidden="true">
+      <div class="plate">
+        <canvas id="story-gl"></canvas>
+        <div class="film-hud">
+          <div><span class="hud-label">Stage</span><strong id="hud-stage">Unrated reach</strong></div>
+          <div><span class="hud-label">Inferred &lambda;&#770;</span><strong id="hud-lam">0.200 /m</strong><em id="hud-note">initial guess 2 &lambda;_true</em></div>
+          <div><span class="hud-label">Drag error</span><strong id="hud-err">100%</strong></div>
+        </div>
+        <div class="life-hud">
+          <div class="gauge">
+            <span class="hud-label">Canopy drag parameter &lambda;&#770; vs &lambda;<sub>true</sub></span>
+            <div class="gauge-bar"><i class="gauge-true"></i><b id="hud-mark"></b></div>
+            <span class="gauge-ends"><span>0.02</span><span>true 0.10 /m</span><span>0.20</span></span>
+          </div>
+          <div class="diag-pill">
+            <span class="hud-label">Interior diagnostic</span>
+            <strong id="hud-diag">untrained</strong>
+          </div>
+        </div>
+      </div>
+      <ol class="life-dots" id="story-dots"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+    </div>
+
+    <div class="life-steps" id="story-steps">
+      <article class="step" data-step="0">
+        <span class="step-n">1</span>
+        <h3>An unrated vegetated reach</h3>
+        <p>Water flows along a parabolic channel past a localized patch of emergent stems (<i>I</i> = 1), where canopy drag &lambda; = <i>C<sub>D</sub>a</i> accounts for 86&ndash;92% of total resistance. Unlike classical solver calibration, neither the inflow discharge <i>Q</i><sub>in</sub> nor the upstream or downstream boundary conditions are known.</p>
+      </article>
+      <article class="step" data-step="1">
+        <span class="step-n">2</span>
+        <h3>Why 50 random gauges fail</h3>
+        <p>With up to 50 randomly scattered gauges, a standard coordinate-only PINN receives too few points across the canopy perimeter. Its smooth trunk blurs the sharp velocity drop across the stems and absorbs the resulting interior momentum imbalance into an erroneous drag (&epsilon;<sub>&lambda;</sub> = 34&ndash;89%; 44.2% on the central patch).</p>
+      </article>
+      <article class="step" data-step="2">
+        <span class="step-n">3</span>
+        <h3>Where the Fisher information lives</h3>
+        <p>Evaluating the parameter sensitivity &part;<b>y</b> / &part;ln&thinsp;&lambda; reveals a striking physical result: <strong>69&ndash;86% of the Fisher information &rho;(x)</strong> about canopy drag resides <em>outside</em> the vegetation&mdash;in the upstream backwater pool (&Delta;<i>h</i> &gt; 0) and the accelerated bypass jets at the lateral corners (<i>v</i> &ne; 0), rather than the low-velocity wake.</p>
+      </article>
+      <article class="step" data-step="3">
+        <span class="step-n">4</span>
+        <h3>Pairing gauges across the canopy edge</h3>
+        <p>Placing 60% of the stations in boundary pairs&mdash;1.5 grid cells outside (open circle) and 1.5 cells inside (vermilion circle) around the canopy perimeter&mdash;directly brackets the stage rise and flow deflection produced by the stems, while spreading the remaining stations across the channel.</p>
+      </article>
+      <article class="step" data-step="4">
+        <span class="step-n">5</span>
+        <h3>Map-aware two-phase convergence</h3>
+        <p>Feeding the canopy indicator <i>I</i>(<i>x</i>, <i>y</i>) as a third input allows the network to represent the sharp edge gradient. Phase A (first 10% of epochs, <i>w</i><sub>eq</sub> = 0) locks onto the gauge observations while holding &lambda;<sub>0</sub> = 2&lambda;<sub>true</sub>; Phase B (<i>w</i><sub>eq</sub> = 1) activates the 2D shallow-water equations and drives &lambda;&#770; to within <strong>3.8%</strong>&mdash;beating 500 random gauges.</p>
+      </article>
+      <article class="step" data-step="5">
+        <span class="step-n">6</span>
+        <h3>Reconstructing the wake &amp; field self-check</h3>
+        <p>Downstream of the canopy, where measurements may be completely absent, enforcing the shallow-water PDEs reconstructs the wake velocity field (cutting unmeasured flume wake error from 32.9% to 7.6%). Inside the stems, the ratio of momentum residual to drag (&lt;1.4) verifies the inferred &lambda;&#770; without knowing the true value.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. INTERACTIVE 3D SEVEN-LAYOUT LAB ================= -->
+<section class="sec" id="layouts-lab">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">IV</span>
+      <div>
+        <h2>3D seven-canopy benchmark &amp; Fisher information lab</h2>
+        <p class="lede">Explore all seven 2D benchmark configurations in interactive 3D, switch between flow trajectories and the 3D Fisher information density surface &rho;(<b>x</b>), and compare random versus boundary-paired gauge networks.</p>
+      </div>
+    </header>
+
+    <figure class="scene reveal" id="layouts-scene">
+      <div class="lab-bar">
+        <span class="hud-label">2D layout</span>
+        <div class="seg" role="group" aria-label="2D vegetation layout">
+          <button type="button" data-layout="uniform" aria-pressed="false">Uniform</button>
+          <button type="button" data-layout="strip" aria-pressed="false">Bank strip</button>
+          <button type="button" data-layout="patch" aria-pressed="true">Central patch</button>
+          <button type="button" data-layout="circle" aria-pressed="false">Circular</button>
+          <button type="button" data-layout="twostrips" aria-pressed="false">Two strips</button>
+          <button type="button" data-layout="threepatches" aria-pressed="false">Three patches</button>
+          <button type="button" data-layout="groynes" aria-pressed="false">Staggered groynes</button>
+        </div>
+      </div>
+      <div class="lab-bar">
+        <span class="hud-label">3D surface</span>
+        <button type="button" class="toggle-pill" data-fisher="toggle" aria-pressed="false">Show 3D Fisher info &rho;(x)</button>
+        <span class="hud-label" style="margin-left:8px">Gauges</span>
+        <div class="seg" role="group" aria-label="Gauge overlay">
+          <button type="button" data-gshow="paired" aria-pressed="true">Boundary-paired</button>
+          <button type="button" data-gshow="random" aria-pressed="false">Random</button>
+          <button type="button" data-gshow="none" aria-pressed="false">Hide</button>
+        </div>
+        <span class="orbit-hint">Drag 3D view to orbit</span>
+      </div>
+
+      <canvas class="gl-3d" id="layouts-gl" aria-label="Interactive 3D vegetated channel showing selected canopy layout, flow particles, Fisher information surface, and gauge stations"></canvas>
+      <div class="layout-note" id="layout-note">Finite rectangular island in mid-channel creates an upstream backwater pool and twin lateral acceleration jets carrying 78% of Fisher information.</div>
+
+      <div class="metrics-panel">
+        <div class="metric"><div class="m-label">Vegetated area fraction <i>c</i></div><div class="m-value" id="m-c">0.10</div></div>
+        <div class="metric"><div class="m-label">Canopy drag share &Phi;</div><div class="m-value" id="m-phi">0.914</div></div>
+        <div class="metric"><div class="m-label">Max transverse |<i>v</i>|<sub>max</sub></div><div class="m-value" id="m-vmax">0.51 m/s</div></div>
+        <div class="metric"><div class="m-label">Random gauges error (50 pts)</div><div class="m-value" id="m-rnd">44.2% &plusmn; 25.9%</div></div>
+        <div class="metric"><div class="m-label">Map-aware / paired error</div><div class="m-value" id="m-pair" style="color:var(--red)">3.8% &plusmn; 2.2%</div></div>
+      </div>
+
+      <figcaption><span>Interactive 3D benchmark</span> Sloped parabolic-bed channel (<i>L</i> = 2000 m, <i>W</i> = 400 m, <i>S</i><sub>0</sub> = 2 &times; 10<sup>&minus;3</sup>, <i>q</i><sub>in</sub> = 1.0 m<sup>2</sup>/s, &lambda;<sub>true</sub> = 0.1 m<sup>&minus;1</sup>). Toggle the 3D Fisher information surface &rho;(<b>x</b>) to visualize how parameter sensitivity peaks in the upstream pool and lateral deflection jets outside each vegetated piece.</figcaption>
+    </figure>
+
+    <details class="fig-drawer reveal">
+      <summary>Engineering dimensions of all seven 2D layouts &amp; sensitivity-network placement workflow</summary>
+      <div class="fig-drawer-body">
+        <img src="assets/scenarios.webp" alt="Plan-view dimensions and cross section of the 2000 m by 400 m channel and six partial vegetation layouts" loading="lazy" width="1800" height="1586" style="margin-bottom:24px">
+        <img src="assets/placement-workflow.webp" alt="Workflow connecting finite-volume or linearized PINN sensitivity network to Fisher information density map and station placement" loading="lazy" width="1800" height="1027">
+        <figcaption><span>Schematics</span> Exact planform dimensions of the 2D benchmark configurations (top) and solver-free Fisher-information extraction using a linearized PINN sensitivity network around the base flow state (bottom).</figcaption>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= V. LIVE TWO-PHASE PINN TRAINING SIMULATOR ================= -->
+<section class="sec" id="training-lab">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">V</span>
+      <div>
+        <h2>Live two-phase training &amp; truth-free field diagnostic</h2>
+        <p class="lede">Run an interactive simulation of the 10,000-epoch optimization schedule to see how Phase A data warm-up prevents early gradient pathologies, how the map-aware input <i>I</i>(<i>x</i>, <i>y</i>) unlocks Phase B convergence, and how the interior momentum residual flags failed estimates without knowing &lambda;<sub>true</sub>.</p>
+      </div>
+    </header>
+
+    <figure class="scene reveal" id="trainer-scene">
+      <div class="lab-bar">
+        <span class="hud-label">Configuration</span>
+        <div class="seg" role="group" aria-label="Training configuration">
+          <button type="button" data-tr-scen="paired" aria-pressed="true">50 paired (map-aware)</button>
+          <button type="button" data-tr-scen="random" aria-pressed="false">50 random (coord-only)</button>
+          <button type="button" data-tr-scen="uniform" aria-pressed="false">Uniform (5 gauges)</button>
+          <button type="button" data-tr-scen="multi" aria-pressed="false">3 patches (250 paired)</button>
+        </div>
+      </div>
+      <div class="lab-bar">
+        <span class="hud-label">Observation noise &varepsilon;</span>
+        <div class="seg" role="group" aria-label="Gaussian noise level">
+          <button type="button" data-tr-noise="0" aria-pressed="true">0% (clean)</button>
+          <button type="button" data-tr-noise="1" aria-pressed="false">10% noise</button>
+          <button type="button" data-tr-noise="2" aria-pressed="false">20% noise</button>
+        </div>
+        <button type="button" class="run-btn" id="tr-run">Replay 10,000 epochs &#8635;</button>
+      </div>
+
+      <div class="trainer-grid">
+        <canvas id="net-cv" aria-label="Animated map-aware neural network architecture and truth-free interior momentum-residual diagnostic"></canvas>
+        <canvas id="curve-cv" aria-label="Epoch-by-epoch convergence of estimated drag parameter lambda and log-scale observation and PDE losses"></canvas>
+      </div>
+      <figcaption><span>Training dynamics</span> Phase A (epochs 0&ndash;1,000, shaded blue) sets <i>w</i><sub>eq</sub> = 0 so the 8 &times; 20 tanh trunk fits the sparse velocity and depth gauges before &lambda; = softplus(&lambda;<sub>raw</sub>) is released in Phase B (epochs 1,000&ndash;10,000, <i>w</i><sub>eq</sub> = 1). Switch to <em>50 random (coord-only)</em> to watch &lambda;&#770; drift to an erroneous value while the truth-free interior diagnostic ratio exceeds 1.4.</figcaption>
+    </figure>
+
+    <details class="fig-drawer reveal">
+      <summary>Full map-aware inverse PINN block diagram &amp; loss scaling equations</summary>
+      <div class="fig-drawer-body">
+        <img src="assets/architecture.webp" alt="Detailed block diagram of the map-aware inverse PINN showing shared velocity scaling, automatic differentiation of steady SWE fluxes, and two-phase Adam optimization" loading="lazy" width="1800" height="1433">
+        <figcaption><span>Architecture</span> Complete network graph with shared velocity scale <i>U</i><sub>max</sub> (preventing transverse-velocity noise blow-up), unit gradient clipping, and full-batch two-phase Adam schedule.</figcaption>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= VI. REMOTE-SENSING OUTLINE BIAS EXPLORER ================= -->
+<section class="sec" id="map-tolerance">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">VI</span>
+      <div>
+        <h2>Remote-sensing canopy outline tolerance</h2>
+        <p class="lede">Satellite and drone vegetation maps carry boundary uncertainty. Because hydrodynamic drag scales with <i>u</i><sup>2</sup>, an outline mapped slightly too wide introduces a much stronger bias than an outline mapped slightly too narrow&mdash;and data-fit residuals cannot detect it.</p>
+      </div>
+    </header>
+
+    <figure class="scene reveal" id="bias-scene">
+      <div class="lab-bar">
+        <span class="hud-label">Mapped edge error &Delta;w</span>
+        <div class="bias-slider-wrap">
+          <input id="bias-cells" type="range" min="-2.0" max="2.0" step="0.2" value="2.0">
+          <span class="bias-readout" id="bias-cells-val">+2.0 cells (+10.0 m too wide)</span>
+        </div>
+        <div class="seg" role="group" aria-label="Outline error presets">
+          <button type="button" data-bpreset="-2">&minus;2 cells (&minus;10 m)</button>
+          <button type="button" data-bpreset="0">True edge (0)</button>
+          <button type="button" data-bpreset="2">+2 cells (+10 m)</button>
+        </div>
+      </div>
+      <canvas class="bias-cv" id="bias-cv" aria-label="Interactive visualization of remote-sensing canopy outline error showing high-velocity open-water rim effect versus naive area ratio"></canvas>
+      <figcaption><span>Field survey rule</span> Drag the slider from &minus;2 to +2 grid cells (cell width 5 m). Assigning a 2-cell rim of fast open-channel water to the canopy forces &lambda;&#770; downward by 21&ndash;40% across all six 2D layouts (far exceeding the &minus;12% to &minus;16% area ratio), whereas omitting a slow interior rim shifts &lambda;&#770; by only +5% to +12%. Because depth and velocity <i>L</i><sub>2</sub> misfits stay virtually unchanged (~2.6% and ~5.0%), canopy edges must be surveyed to better than two cells (~10 m) prior to inversion.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= VII. LABORATORY FLUME VALIDATION ================= -->
+<section class="sec" id="validation">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">VII</span>
+      <div>
+        <h2>Validation with published laboratory flume experiments</h2>
+        <p class="lede">Evaluated against real depth and velocity measurements from two rigid-cylinder flume campaigns, with neither inflow discharge nor boundary conditions supplied to the inverse PINN.</p>
+      </div>
+    </header>
+
+    <div class="entries two reveal">
+      <div>
+        <span class="n">1D</span>
+        <h3>Emergent canopy flume (Zhang et al., 2026)</h3>
+        <p>Trained on only four point gauges along a 0.6 m rigid-cylinder array across eight runs (Fr up to 0.71), the inverse PINN reconstructs the independent camera water-surface profile to <strong>1.8 mm (2.2% of depth)</strong>&mdash;within the inherent discrepancy between the two laboratory instruments&mdash;while recovering monotonic drag growth from 17 to 137 m<sup>&minus;1</sup> with solid volume fraction.</p>
+        <div class="flume-bars" aria-label="1D flume water-line difference comparison">
+          <div class="fbar-row"><span class="fbar-lbl">Inverse PINN (4 gauges, no Q)</span><div class="fbar-track"><div class="fbar-fill pinn" style="width:36%"></div></div><span class="fbar-val">1.8 mm</span></div>
+          <div class="fbar-row"><span class="fbar-lbl">Camera vs. point-gauge floor</span><div class="fbar-track"><div class="fbar-fill olive" style="width:40%"></div></div><span class="fbar-val">2.0 mm</span></div>
+          <div class="fbar-row"><span class="fbar-lbl">PINN (3 gauges, 1 withheld)</span><div class="fbar-track"><div class="fbar-fill" style="width:86%"></div></div><span class="fbar-val">~8.5 mm</span></div>
+        </div>
+      </div>
+      <div>
+        <span class="n">2D</span>
+        <h3>Bank-attached patch flume (Kang et al., 2026)</h3>
+        <p>Trained on 50 velocity stations around a lateral cylinder patch (121 total stations), the map-aware inverse PINN predicts streamwise velocity at the 71 withheld stations to <strong>3.3% relative <i>L</i><sub>2</sub> error</strong> (0.6 cm/s RMSE), outperforming a classical finite-volume solver calibrated with known inflow and outlet stage (5.2%). When all 64 wake stations are withheld, enforcing the SWEs cuts wake error more than fourfold.</p>
+        <div class="flume-bars" aria-label="2D flume unused-station velocity error comparison">
+          <div class="fbar-row"><span class="fbar-lbl">Inverse PINN (50 stations, no Q)</span><div class="fbar-track"><div class="fbar-fill pinn" style="width:10%"></div></div><span class="fbar-val">3.3%</span></div>
+          <div class="fbar-row"><span class="fbar-lbl">Classical FV (known Q &amp; BCs)</span><div class="fbar-track"><div class="fbar-fill olive" style="width:16%"></div></div><span class="fbar-val">5.2%</span></div>
+          <div class="fbar-row"><span class="fbar-lbl">Unmeasured wake &middot; with SWEs</span><div class="fbar-track"><div class="fbar-fill pinn" style="width:23%"></div></div><span class="fbar-val">7.6%</span></div>
+          <div class="fbar-row"><span class="fbar-lbl">Unmeasured wake &middot; data only</span><div class="fbar-track"><div class="fbar-fill" style="width:100%"></div></div><span class="fbar-val">32.9%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIII. AUTHORS ================= -->
+<section class="sec" id="team">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">VIII</span>
+      <div><h2>Authors</h2></div>
+    </header>
+    <ul class="team">
+      <li class="reveal"><h3>Danial Goodarzi</h3><p>Department of Civil Engineering, University of Ottawa, Ottawa, ON, Canada</p></li>
+      <li class="reveal"><h3>Abdolmajid Mohammadian</h3><p>Department of Civil Engineering, University of Ottawa, Ottawa, ON, Canada</p></li>
+      <li class="reveal"><h3>Soroush Abolfathi</h3><p>School of Engineering, University of Warwick, Coventry, United Kingdom</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= IX. CODE & HOW TO CITE ================= -->
+<section class="sec" id="code">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">IX</span>
+      <div>
+        <h2>Source code &amp; how to cite</h2>
+        <p class="lede">The manuscript is currently in final preparation. Complete solver and benchmark code will be released publicly upon publication.</p>
+      </div>
+    </header>
+
+    <div class="repo-box reveal">
+      <span class="kind">Code availability</span>
+      <h3>Public release scheduled after publication</h3>
+      <p>The 1D analytical and 2D well-balanced HLL/Audusse finite-volume benchmark generators, the PyTorch map-aware inverse PINN and linearized sensitivity-network implementations, and the reproduction scripts for the benchmark suite will be released on GitHub under <strong>github.com/HydroCFD</strong> after the paper is published.</p>
+    </div>
+
+    <div class="cite-grid reveal">
+      <article class="cite-card">
+        <h3>This study (in preparation)</h3>
+        <p class="cite-text" id="cite-p0">Goodarzi, D., Mohammadian, A., &amp; Abolfathi, S. (in preparation). Inverse physics-informed neural networks for flow prediction and vegetation drag estimation with the shallow water equations with sparse measurements.</p>
+        <details><summary>BibTeX</summary><pre id="cite-pb0">@unpublished{goodarzi_inverse_pinn_vegetation,
+  author = {Goodarzi, Danial and Mohammadian, Abdolmajid and Abolfathi, Soroush},
+  title  = {Inverse Physics-Informed Neural Networks for Flow Prediction and Vegetation Drag Estimation with the Shallow Water Equations with Sparse Measurements},
+  year   = {2026},
+  note   = {Manuscript in preparation}
+}</pre></details>
+        <div class="cite-actions"><button type="button" class="copy" data-copy="cite-p0">Copy reference</button><button type="button" class="copy" data-copy="cite-pb0">Copy BibTeX</button></div>
+      </article>
+      <article class="cite-card">
+        <h3>Companion forward shock-capturing study</h3>
+        <p class="cite-text" id="cite-p1">Goodarzi, D., &amp; Mohammadian, A. (under review). RoePINN: A control-volume physics-informed neural network with Roe&ndash;Harten flux for shock-dominated shallow water flows. <a href="https://hydrocfd.github.io/roepinn/">https://hydrocfd.github.io/roepinn/</a></p>
+        <details><summary>BibTeX</summary><pre id="cite-pb1">@unpublished{goodarzi_roepinn,
+  author = {Goodarzi, Danial and Mohammadian, Abdolmajid},
+  title  = {{RoePINN}: A Control-Volume Physics-Informed Neural Network with {Roe--Harten} Flux for Shock-Dominated Shallow Water Flows},
+  year   = {2026},
+  url    = {https://hydrocfd.github.io/roepinn/},
+  note   = {Manuscript under review}
+}</pre></details>
+        <div class="cite-actions"><button type="button" class="copy" data-copy="cite-p1">Copy reference</button><button type="button" class="copy" data-copy="cite-pb1">Copy BibTeX</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MORE PROJECTS ================= -->
+<section class="more" aria-labelledby="more-title">
+  <div class="wrap">
+    <header class="sec-head"><span class="numeral">&rarr;</span><div><h2 id="more-title">More projects</h2></div></header>
+    <ul class="project-list">
+      <li class="here"><a href="../inverse-pinns-vegetation/index.html" aria-current="page"><span class="kind">You are here</span><h3>Vegetation drag from sparse data</h3><p>Map-aware inverse PINNs and boundary-paired gauges for vegetated open channels.</p></a></li>
+      <li><a href="../roepinn/index.html"><span class="kind">Forward shock PINN</span><h3>Shock-capturing RoePINN</h3><p>Data-free control-volume PINN with Roe&ndash;Harten flux for dam-break and flood waves.</p><span class="go">Open the project</span></a></li>
+      <li><a href="../pinns/index.html"><span class="kind">PINNs overview</span><h3>Shallow-water PINNs</h3><p>Comparing the forward shock-capturing and inverse parameter-estimation frameworks.</p><span class="go">Open the overview</span></a></li>
+      <li><a href="../vegetated-channel-microplastics/index.html"><span class="kind">GPU Eulerian&ndash;Lagrangian</span><h3>Microplastics in vegetated channels</h3><p>Force-balance tracking of microplastics through and above submerged vegetation.</p><span class="go">Open the project</span></a></li>
+      <li><a href="../constructed-wetland-surrogate/index.html"><span class="kind">CFD and machine learning</span><h3>Constructed wetland surrogate</h3><p>Rapid prediction of hydraulic efficiency and residence time in wetlands and ponds.</p><span class="go">Open the project</span></a></li>
+      <li><a href="../publications.html"><span class="kind">Publications</span><h3>Journal articles and theses</h3><p>Microplastic transport, environmental hydraulics, dense jets and physics-informed ML.</p><span class="go">See the list</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact">
+  <div class="wrap contact-inner reveal">
+    <h2>Interested in inverse PINNs or hydrometric design?</h2>
+    <p>The manuscript is in preparation. Publication details and the public GitHub code release will be added here upon publication. For questions or collaboration, get in touch.</p>
+    <div class="actions">
+      <a class="btn btn-light" href="mailto:dgood006@uottawa.ca">dgood006@uottawa.ca <span aria-hidden="true">&rarr;</span></a>
+      <a class="textlink" href="../index.html">Main site</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name"><a href="../index.html">Danial Goodarzi, Ph.D.</a></p>
+      <p>Postdoctoral researcher, Department of Civil Engineering, University of Ottawa, Ottawa, Canada</p>
+      <p><a href="mailto:dgood006@uottawa.ca">dgood006@uottawa.ca</a></p>
+    </div>
+    <div>
+      <h4>Projects</h4>
+      <ul>
+        <li><a href="../microplastics/index.html">Microplastics</a></li>
+        <li><a href="../microplastic-simulator/index.html">Large scale: the Ariake Sea</a></li>
+        <li><a href="../vegetated-channel-microplastics/index.html">Small scale: vegetated channels</a></li>
+        <li><a href="../pinns/index.html">PINNs</a></li>
+        <li><a href="../roepinn/index.html">Forward PINN: RoePINN</a></li>
+        <li><a href="../inverse-pinns-vegetation/index.html">Inverse PINN: vegetation drag</a></li>
+        <li><a href="../flood-modeling/index.html">Flood modeling</a></li>
+        <li><a href="../constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a></li>
+        <li><a href="../dense-jet-simulator/index.html">Dense jet simulator</a></li>
+        <li><a href="../ariake-instrument/index.html">Ariake survey instrument</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Elsewhere</h4>
+      <ul>
+        <li><a href="https://scholar.google.com/citations?user=inKDJywAAAAJ&amp;hl=en">Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0002-1621-5052">ORCID</a></li>
+        <li><a href="https://www.researchgate.net/profile/Danial-Goodarzi">ResearchGate</a></li>
+        <li><a href="https://github.com/HydroCFD">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/danial-goodarzi-59243a99">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>&copy; 2026 Danial Goodarzi</span><a href="https://github.com/HydroCFD/HydroCFD.github.io">Site source on GitHub</a></div>
+</footer>
+
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="../js/site.js?v=20261111c"></script>
+<script type="module" src="main.js?v=20261223d"></script>
+</body>
+</html>

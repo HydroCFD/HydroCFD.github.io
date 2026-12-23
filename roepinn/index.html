@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoePINN: Control-Volume PINN for Shock Shallow-Water Flows | Danial Goodarzi</title>
+<meta name="description" content="RoePINN: a data-free control-volume physics-informed neural network with Roe-Harten flux for shock-dominated dam-break and flood shallow water flows in channels of arbitrary cross section.">
+<meta name="theme-color" content="#f2ede3">
+<link rel="canonical" href="https://hydrocfd.github.io/roepinn/index.html">
+<link rel="icon" href="../favicon.ico">
+<meta property="og:title" content="RoePINN: A Control-Volume PINN with Roe-Harten Flux for Shock-Dominated Shallow Water Flows">
+<meta property="og:description" content="Embedding conservative Roe-Harten upwind fluxes and general cross-section closures inside a data-free PINN loss for dam-break and river flood waves.">
+<meta property="og:image" content="https://hydrocfd.github.io/roepinn/assets/trapezoidal-channel.webp">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=20261223a">
+<link rel="stylesheet" href="page.css?v=20261223a">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html">Danial Goodarzi</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
+    <nav id="site-links" aria-label="Main navigation">
+      <div class="nav-group">
+        <a class="nav-top" href="../index.html#research">Research</a>
+        <div class="nav-sub">
+          <a href="../index.html#research">Research areas</a>
+          <a href="../index.html#projects">All projects</a>
+          <a href="../constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a>
+          <a href="../dense-jet-simulator/index.html">Dense jet simulator</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top" href="../microplastics/index.html">Microplastics</a>
+        <div class="nav-sub">
+          <a href="../microplastics/index.html">Overview of the two scales</a>
+          <a href="../microplastic-simulator/index.html"><b>Large scale</b>Ariake Sea</a>
+          <a href="../vegetated-channel-microplastics/index.html"><b>Small scale</b>Vegetated channels</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top active" href="../pinns/index.html">PINNs</a>
+        <div class="nav-sub">
+          <a href="../pinns/index.html">Overview of the two problems</a>
+          <a href="../roepinn/index.html" class="active" aria-current="page"><b>Forward problem</b>Shock-capturing RoePINN</a>
+          <a href="../inverse-pinns-vegetation/index.html"><b>Inverse problem</b>Vegetation drag from sparse data</a>
+        </div>
+      </div>
+      <a href="../flood-modeling/index.html">Flood Modeling</a>
+      <a href="../publications.html">Publications</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="nav-progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <canvas class="hero-gl" id="hero-gl" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="hero-content">
+    <p class="overline crumb"><a href="../pinns/index.html">PINNs</a> <span>/ Forward problem: shock-capturing RoePINN</span></p>
+    <h1>Capturing hydraulic <em>shocks</em> without a mesh or data.</h1>
+    <hr>
+    <p class="hero-title">RoePINN: A control-volume physics-informed neural network with Roe&ndash;Harten flux for shock-dominated shallow water flows</p>
+    <p class="hero-authors">Danial Goodarzi and Abdolmajid Mohammadian &middot; <em>Manuscript under review</em></p>
+    <div class="actions">
+      <a class="btn" href="#overview">Explore the formulation <span aria-hidden="true">&rarr;</span></a>
+      <a class="textlink" href="#benchmarks">See the four benchmarks</a>
+    </div>
+  </div>
+  <figure class="hero-key" aria-hidden="true">
+    <span class="key-dot ink"></span> reservoir rarefaction
+    <span class="key-dot red"></span> shock &amp; CV stencil
+    <span class="key-dot blue"></span> downstream reach
+  </figure>
+  <p class="hero-caption">A dam-break wave advancing through a converging&ndash;diverging channel, with a control-volume stencil enforcing the Roe&ndash;Harten balance across the shock.</p>
+  <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+</section>
+
+<!-- ================= I. OVERVIEW & INTERACTIVE DEMO ================= -->
+<section class="sec" id="overview">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">I</span>
+      <div>
+        <h2>Why standard PINNs smooth dam-break shocks</h2>
+      </div>
+    </header>
+    <div class="cols reveal">
+      <p class="dropcap">Standard physics-informed neural networks enforce the shallow water equations in pointwise differential form through automatic differentiation of the network outputs. Across a moving dam-break bore or flood front, classical derivatives of water depth and velocity do not exist: minimizing a mean-squared differential residual provides neither the Rankine&ndash;Hugoniot jump balance nor an entropy selection rule, so the optimizer lowers the loss by artificially smearing and displacing the shock.</p>
+      <p><strong>RoePINN</strong> replaces pointwise automatic differentiation with a fully data-free <em>control-volume residual</em> evaluated on a small space-time stencil around each collocation point. Interface fluxes are assembled with the conservative Roe approximate Riemann decomposition and regularized by the Harten entropy fix, while stencil half-widths adapt to the local wave speed through the Courant&ndash;Friedrichs&ndash;Lewy (CFL) condition. No mesh is generated, no labeled CFD data enter training, and no time marching is performed.</p>
+    </div>
+
+    <div class="stat-strip reveal">
+      <div class="stat-item">
+        <span class="stat-num">&minus;59%</span>
+        <span class="stat-cap">Reduction in relative <i>L</i><sub>2</sub> water-depth error vs. standard strong-form PINN</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">&minus;62%</span>
+        <span class="stat-cap">Reduction in relative <i>L</i><sub>2</sub> velocity error across variable-width dam-break regimes</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">0 data</span>
+        <span class="stat-cap">Fully data-free training from geometry, initial state, and boundary conditions alone</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">14 ms</span>
+        <span class="stat-cap">GPU evaluation of 2.55 &times; 10<sup>5</sup> space-time points once trained (52 ms for 10<sup>6</sup> points)</span>
+      </div>
+    </div>
+
+    <figure class="scene reveal" id="shock-demo">
+      <div class="lab-bar">
+        <span class="hud-label">Upstream depth h<sub>L</sub></span>
+        <div class="seg" role="group" aria-label="Initial upstream depth">
+          <button type="button" data-hl="0.20" aria-pressed="false">0.20 m</button>
+          <button type="button" data-hl="0.25" aria-pressed="false">0.25 m</button>
+          <button type="button" data-hl="0.30" aria-pressed="true">0.30 m</button>
+        </div>
+        <button type="button" class="copy" id="shock-play">Pause</button>
+        <div class="time-scrub">
+          <label for="shock-time">Time <i>t</i></label>
+          <input id="shock-time" type="range" min="0.35" max="4.80" step="0.05" value="2.20">
+          <span id="shock-time-val">2.2 s</span>
+        </div>
+      </div>
+      <canvas class="shock-cv" id="shock-cv" aria-label="Interactive comparison of sharp control-volume RoePINN shock propagation versus diffused strong-form PINN"></canvas>
+      <figcaption><span>Illustration</span> Analytical Stoker dam-break wave (downstream depth <i>h<sub>R</sub></i> = 0.101 m, gate at <i>x</i> = 8.5 m). Evaluating the conservative Roe&ndash;Harten flux balance across a local space-time control volume preserves the Rankine&ndash;Hugoniot shock height and speed, whereas a pointwise strong-form differential residual diffuses and lags the discontinuity.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= II. CONTROL-VOLUME ROE-HARTEN RESIDUAL ================= -->
+<section class="sec" id="method">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">II</span>
+      <div>
+        <h2>Control-volume Roe&ndash;Harten residual</h2>
+        <p class="lede">The numerical flux acts as a physics-loss operator at scattered space-time collocation points rather than as a time-stepping solver.</p>
+      </div>
+    </header>
+
+    <div class="split reveal">
+      <figure class="schem">
+        <svg viewBox="0 0 560 400" role="img" aria-label="Space-time control-volume stencil around collocation point (x_i, t_i) with left and right Roe-Harten flux faces and boundary-aware temporal nodes">
+          <!-- Axes -->
+          <line x1="48" y1="354" x2="528" y2="354" stroke="#141414" stroke-width="1.3"/>
+          <path d="M522 349l7 5-7 5" fill="none" stroke="#141414" stroke-width="1.3"/>
+          <line x1="48" y1="354" x2="48" y2="32" stroke="#141414" stroke-width="1.3"/>
+          <path d="M43 38l5-7 5 7" fill="none" stroke="#141414" stroke-width="1.3"/>
+          <text x="510" y="382" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="18" fill="#141414">x</text>
+          <text x="24" y="42" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="18" fill="#141414">t</text>
+
+          <!-- Moving shock characteristic trajectory -->
+          <line x1="95" y1="340" x2="465" y2="52" stroke="#cbc2b2" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <text x="392" y="64" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="#7a746a">shock path x_s(t)</text>
+
+          <!-- Control volume rectangle D_i -->
+          <rect x="200" y="128" width="160" height="128" fill="rgba(228,87,46,0.08)" stroke="#141414" stroke-width="1.5"/>
+          <text x="212" y="150" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#141414">D_i = [x_i &minus; &Delta;x, x_i + &Delta;x] &times; [t_i &minus; &Delta;t, t_i + &Delta;t]</text>
+
+          <!-- Left and right Roe flux faces -->
+          <line x1="200" y1="128" x2="200" y2="256" stroke="#e4572e" stroke-width="3"/>
+          <line x1="360" y1="128" x2="360" y2="256" stroke="#e4572e" stroke-width="3"/>
+
+          <!-- Flux arrows -->
+          <path d="M174 192h48m-7-5 7 5-7 5" fill="none" stroke="#e4572e" stroke-width="1.8"/>
+          <path d="M338 192h48m-7-5 7 5-7 5" fill="none" stroke="#e4572e" stroke-width="1.8"/>
+          <text x="150" y="176" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="16" fill="#e4572e">F&#770;_i^L</text>
+          <text x="372" y="176" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="16" fill="#e4572e">F&#770;_i^R</text>
+
+          <!-- Stencil connection lines -->
+          <line x1="110" y1="192" x2="450" y2="192" stroke="#7a746a" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="280" y1="128" x2="280" y2="256" stroke="#2643b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+          <!-- 5 network evaluation nodes (NO AD) -->
+          <circle cx="280" cy="192" r="5.5" fill="#141414"/>
+          <text x="290" y="210" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#141414">(x_i, t_i)</text>
+
+          <circle cx="110" cy="192" r="5" fill="#f7f3eb" stroke="#141414" stroke-width="1.6"/>
+          <text x="64" y="218" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="#45413b">(x_i &minus; 2&Delta;x_i, t_i)</text>
+
+          <circle cx="450" cy="192" r="5" fill="#f7f3eb" stroke="#141414" stroke-width="1.6"/>
+          <text x="404" y="218" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="#45413b">(x_i + 2&Delta;x_i, t_i)</text>
+
+          <circle cx="280" cy="128" r="5" fill="#2643b8"/>
+          <text x="252" y="114" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#2643b8">(x_i, t_i^+)</text>
+
+          <circle cx="280" cy="256" r="5" fill="#2643b8"/>
+          <text x="252" y="278" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#2643b8">(x_i, t_i^&minus;)</text>
+
+          <!-- Bottom note -->
+          <rect x="74" y="302" width="424" height="34" fill="#f7f3eb" stroke="#cbc2b2"/>
+          <text x="90" y="323" font-family="Public Sans, sans-serif" font-size="12" fill="#45413b">5 forward passes per collocation point &middot; CFL-selected &Delta;t &middot; Zero auto-diff</text>
+        </svg>
+        <figcaption><span>Schematic</span> Space-time control-volume stencil centered at collocation point (<i>x<sub>i</sub></i>, <i>t<sub>i</sub></i>). Conserved storage changes between <i>t<sub>i</sub><sup>&minus;</sup></i> and <i>t<sub>i</sub><sup>+</sup></i> balance the Roe&ndash;Harten numerical fluxes across the left and right faces and the geometric/friction momentum sources.</figcaption>
+      </figure>
+
+      <div class="prose">
+        <p>Integrating the cross-section-integrated shallow water equations over each rectangle <i>D<sub>i</sub></i> converts pointwise derivatives into face flux differences for wetted area <i>A</i> and volumetric discharge <i>Q</i>:</p>
+        <div class="eq-box">
+          <span class="eq-label">Control-volume conservation residuals</span>
+          <i>R</i><sub><i>i</i></sub><sup>1</sup> = (<i>A<sub>&theta;</sub></i>(<i>x<sub>i</sub></i>, <i>t<sub>i</sub></i><sup>+</sup>) &minus; <i>A<sub>&theta;</sub></i>(<i>x<sub>i</sub></i>, <i>t<sub>i</sub></i><sup>&minus;</sup>)) / (<i>t<sub>i</sub></i><sup>+</sup> &minus; <i>t<sub>i</sub></i><sup>&minus;</sup>) + (<i>F&#770;</i><sub><i>i</i></sub><sup><i>R</i>,1</sup> &minus; <i>F&#770;</i><sub><i>i</i></sub><sup><i>L</i>,1</sup>) / (2 &Delta;<i>x<sub>i</sub></i>)<br>
+          <i>R</i><sub><i>i</i></sub><sup>2</sup> = (<i>Q<sub>&theta;</sub></i>(<i>x<sub>i</sub></i>, <i>t<sub>i</sub></i><sup>+</sup>) &minus; <i>Q<sub>&theta;</sub></i>(<i>x<sub>i</sub></i>, <i>t<sub>i</sub></i><sup>&minus;</sup>)) / (<i>t<sub>i</sub></i><sup>+</sup> &minus; <i>t<sub>i</sub></i><sup>&minus;</sup>) + (<i>F&#770;</i><sub><i>i</i></sub><sup><i>R</i>,2</sup> &minus; <i>F&#770;</i><sub><i>i</i></sub><sup><i>L</i>,2</sup>) / (2 &Delta;<i>x<sub>i</sub></i>) &minus; <i>S<sub>w</sub></i> &minus; <i>S<sub>b</sub></i> &minus; <i>S<sub>f</sub></i>
+        </div>
+        <ul class="ticks">
+          <li><strong>Roe&ndash;Harten upwind dissipation:</strong> Characteristic wave decomposition (&lambda;&#771;<sub>1,2</sub> = <i>u&#771;</i> &mp; <i>c&#771;</i>) supplies the minimal admissible upwind stabilization per wave family, regularized by Harten&rsquo;s quadratic entropy fix (&delta; = 0.1 <i>c&#771;</i>) near sonic transitions.</li>
+          <li><strong>Well-balanced lake-at-rest wall pressure:</strong> A face-split discretization of the lateral wall-pressure source <i>S<sub>w</sub></i> cancels the width-induced pressure-flux difference in stagnant water to machine precision (~2 &times; 10<sup>&minus;14</sup>).</li>
+          <li><strong>Fourier encoding &amp; physical output transforms:</strong> Deterministic spatial&ndash;temporal Fourier features mitigate spectral bias, while <i>h&#770;</i> = softplus(<i>z</i><sub>1</sub>) + <i>h</i><sub>min</sub> guarantees strict depth positivity and real Roe celerities throughout training.</li>
+          <li><strong>CFL-consistent two-stage optimization:</strong> Global &Delta;<i>t</i> is updated per batch from the fastest wave speed (Co<sub>max</sub> = 0.45), with Adam warm-up and main stages followed by L-BFGS refinement down to ~10<sup>&minus;6</sup> total loss.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= III. GENERAL CROSS-SECTION CLOSURES ================= -->
+<section class="sec" id="closures">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">III</span>
+      <div>
+        <h2>General cross-section closures</h2>
+        <p class="lede">Formulating the control-volume residual in section-integrated variables (<i>A</i>, <i>Q</i>) decouples the shock-capturing loss from the shape of the channel cross section.</p>
+      </div>
+    </header>
+
+    <div class="split split-rev reveal">
+      <figure class="plain">
+        <div class="plate white">
+          <img src="assets/trapezoidal-channel.webp" alt="Conceptual representation of a variable-width open-channel system with trapezoidal cross-section variables A(x,t), T(x,t), b(x), h(x,t), and P_w(x,t)" loading="lazy" width="1800" height="1119">
+        </div>
+        <figcaption><span>Geometry</span> Conceptual variable-width river reach and trapezoidal cross-sectional variables entering the general conservation system.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>Natural and engineered channels rarely have uniform rectangular cross sections. In RoePINN, channel geometry enters only through four algebraic closure functions evaluated at the stencil nodes: local width &sigma;(<i>x</i>, <i>z</i>), wetted area <i>A</i>(<i>h</i>), hydrostatic pressure-force integral <i>I</i><sub>1</sub>(<i>h</i>), and top width <i>T</i>(<i>h</i>), with generalized gravity wave speed <i>c</i> = &radic;(<i>gA</i> / <i>T</i>).</p>
+        <p>Swapping rectangular for trapezoidal channels requires changing only those four algebraic expressions while leaving the Roe&ndash;Harten residual, network architecture, and optimizer untouched&mdash;providing, to our knowledge, the first shallow-water PINN formulation demonstrated on non-rectangular variable-width channels.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap reveal">
+      <table class="data-table" aria-label="Cross-section closures of the general RoePINN formulation">
+        <thead>
+          <tr>
+            <th>Section family</th>
+            <th>Width &sigma;(x, z)</th>
+            <th>Wetted area A(h)</th>
+            <th>Pressure integral I<sub>1</sub>(h)</th>
+            <th>Wall source I<sub>2</sub>(h)</th>
+            <th>Top width T(h)</th>
+            <th>Wetted perimeter P<sub>w</sub>(h)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Rectangular</td>
+            <td>B(x)</td>
+            <td>B h</td>
+            <td>&frac12; B h<sup>2</sup></td>
+            <td>&frac12; h<sup>2</sup> B&prime;(x)</td>
+            <td>B</td>
+            <td>B + 2h</td>
+          </tr>
+          <tr>
+            <td>Trapezoidal</td>
+            <td>b(x) + 2m z</td>
+            <td>b h + m h<sup>2</sup></td>
+            <td>&frac12; b h<sup>2</sup> + &frac13; m h<sup>3</sup></td>
+            <td>&frac12; h<sup>2</sup> b&prime; + &frac13; h<sup>3</sup> m&prime;</td>
+            <td>b + 2m h</td>
+            <td>b + 2h&radic;(1 + m<sup>2</sup>)</td>
+          </tr>
+          <tr>
+            <td>Surveyed (tabulated)</td>
+            <td>&sigma;(x, z) table</td>
+            <td>quadrature</td>
+            <td>quadrature</td>
+            <td>quadrature</td>
+            <td>&sigma;(x, h)</td>
+            <td>quadrature</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. BENCHMARKS & GENERALITY ================= -->
+<section class="sec" id="benchmarks">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">IV</span>
+      <div>
+        <h2>Four progressive benchmarks &amp; generality tests</h2>
+        <p class="lede">Ordered by increasing geometric and physical complexity so that wall-pressure, bed-slope, friction, non-rectangular and wet&ndash;dry terms are tested systematically against analytical solutions, laboratory gauges, and independent finite-volume references.</p>
+      </div>
+    </header>
+
+    <ul class="entries three reveal">
+      <li>
+        <span class="n">1</span>
+        <h3>Prismatic dam break (Stoker exact)</h3>
+        <p>Horizontal frictionless channel (<i>L</i> = 20.7 m, <i>B</i> = 1.40 m, <i>h<sub>L</sub></i> = 0.30 m, <i>h<sub>R</sub></i> = 0.101 m). Reproduces the exact Stoker (1957) rarefaction wave, intermediate state, and shock trajectory with 1.34% mean relative <i>L</i><sub>2</sub> depth error.</p>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <h3>Bellos converging&ndash;diverging flume</h3>
+        <p>Variable-width laboratory flume of Bellos et al. (1992) across three upstream depths (<i>h<sub>L</sub></i> = 0.20, 0.25, 0.30 m; <i>n<sub>M</sub></i> = 0.012). Keeps depth <i>L</i><sub>2</sub> deviation below 0.9% vs. FV, tracks experimental depth hydrographs, and cuts strong-form PINN error by ~59&ndash;62%.</p>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <h3>Variable width with dual bedforms</h3>
+        <p>Stronger contraction&ndash;expansion coupled with two bottom bedforms (<i>h<sub>L</sub></i> = 0.50 m), activating lateral wall pressure <i>S<sub>w</sub></i>, bed slope <i>S<sub>b</sub></i>, and Manning friction <i>S<sub>f</sub></i> simultaneously across reflected wave interactions.</p>
+      </li>
+      <li>
+        <span class="n">4</span>
+        <h3>5 km river-scale flood wave</h3>
+        <p>One-hour flood routing along a 5,000 m river reach varying in width from 25 m to 60 m through gorge, floodplain, and canyon sections over irregular bar-and-sill topography (<i>S</i><sub>0</sub> = 5 &times; 10<sup>&minus;4</sup>, <i>n<sub>M</sub></i> = 0.030) under a triangular flood hydrograph.</p>
+      </li>
+      <li>
+        <span class="n">5</span>
+        <h3>Trapezoidal variable-width channel</h3>
+        <p>Repeats the variable-width dam-break benchmark in a trapezoidal section (side slope <i>m</i> = 1) simply by exchanging the four algebraic closures, achieving 0.67% time-averaged relative <i>L</i><sub>2</sub> depth error and 3.7% velocity error.</p>
+      </li>
+      <li>
+        <span class="n">6</span>
+        <h3>Dry-bed wetting front (Ritter exact)</h3>
+        <p>Local wet&ndash;dry Roe wave-speed bounding and Rusanov rarefaction-tip blending resolve dam-break propagation over an initially dry bed with 0.68% mean <i>L</i><sub>2</sub> depth error against the exact Ritter (1892) solution and &lt;0.07% volume drift.</p>
+      </li>
+    </ul>
+
+    <div class="geom-grid reveal">
+      <figure class="plain">
+        <div class="plate white">
+          <img src="assets/bedforms-geometry.webp" alt="Plan-view channel width variation and side-view bed elevation profile with two Gaussian bedforms for Test 3" loading="lazy" width="1800" height="1107">
+        </div>
+        <figcaption><span>Test 3 configuration</span> Coupled contraction&ndash;expansion planform <i>B</i>(<i>x</i>) and dual bottom bedforms <i>z<sub>b</sub></i>(<i>x</i>) under a 0.50 m reservoir release.</figcaption>
+      </figure>
+      <figure class="plain">
+        <div class="plate white">
+          <img src="assets/flood-channel-geometry.webp" alt="Longitudinal bed elevation profile with bars and sills and plan-view channel width through gorge, floodplain, and canyon over a 5000 m river reach" loading="lazy" width="1800" height="898">
+        </div>
+        <figcaption><span>Test 4 configuration</span> Five-kilometre river-scale flood channel combining sloping bar-and-sill topography with gorge, floodplain, and canyon width transitions.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= V. AUTHORS ================= -->
+<section class="sec" id="team">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">V</span>
+      <div><h2>Authors</h2></div>
+    </header>
+    <ul class="team">
+      <li class="reveal"><h3>Danial Goodarzi</h3><p>Department of Civil Engineering, University of Ottawa, Ottawa, ON, Canada</p></li>
+      <li class="reveal"><h3>Abdolmajid Mohammadian</h3><p>Department of Civil Engineering, University of Ottawa, Ottawa, ON, Canada</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= VI. CODE & HOW TO CITE ================= -->
+<section class="sec" id="code">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">VI</span>
+      <div>
+        <h2>Source code &amp; how to cite</h2>
+        <p class="lede">The manuscript is currently under peer review. The code repository will be made public upon publication.</p>
+      </div>
+    </header>
+
+    <div class="repo-box reveal">
+      <span class="kind">Code availability</span>
+      <h3>Public release scheduled upon publication</h3>
+      <p>The PyTorch implementation of RoePINN (including rectangular, trapezoidal and dry-bed closures), the independent finite-volume verification solver, and all benchmark reproduction scripts are archived and will be uploaded to a public GitHub repository under <strong>github.com/HydroCFD</strong> once the peer-review process concludes.</p>
+    </div>
+
+    <div class="cite-grid reveal">
+      <article class="cite-card">
+        <h3>This study (under review)</h3>
+        <p class="cite-text" id="cite-r0">Goodarzi, D., &amp; Mohammadian, A. (under review). RoePINN: A control-volume physics-informed neural network with Roe&ndash;Harten flux for shock-dominated shallow water flows.</p>
+        <details><summary>BibTeX</summary><pre id="cite-rb0">@unpublished{goodarzi_roepinn,
+  author = {Goodarzi, Danial and Mohammadian, Abdolmajid},
+  title  = {{RoePINN}: A Control-Volume Physics-Informed Neural Network with {Roe--Harten} Flux for Shock-Dominated Shallow Water Flows},
+  year   = {2026},
+  note   = {Manuscript under review}
+}</pre></details>
+        <div class="cite-actions"><button type="button" class="copy" data-copy="cite-r0">Copy reference</button><button type="button" class="copy" data-copy="cite-rb0">Copy BibTeX</button></div>
+      </article>
+      <article class="cite-card">
+        <h3>Experimental dam-break benchmark</h3>
+        <p class="cite-text" id="cite-r1">Bellos, C. V., Soulis, J. V., &amp; Sakkas, J. G. (1992). Experimental investigation of two-dimensional dam-break induced flows. Journal of Hydraulic Research, 30(1), 47&ndash;63. <a href="https://doi.org/10.1080/00221689209498946">https://doi.org/10.1080/00221689209498946</a></p>
+        <details><summary>BibTeX</summary><pre id="cite-rb1">@article{bellos1992experimental,
+  author  = {Bellos, C. V. and Soulis, J. V. and Sakkas, J. G.},
+  title   = {Experimental investigation of two-dimensional dam-break induced flows},
+  journal = {Journal of Hydraulic Research},
+  volume  = {30},
+  number  = {1},
+  pages   = {47--63},
+  year    = {1992},
+  doi     = {10.1080/00221689209498946}
+}</pre></details>
+        <div class="cite-actions"><button type="button" class="copy" data-copy="cite-r1">Copy reference</button><button type="button" class="copy" data-copy="cite-rb1">Copy BibTeX</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MORE PROJECTS ================= -->
+<section class="more" aria-labelledby="more-title">
+  <div class="wrap">
+    <header class="sec-head"><span class="numeral">&rarr;</span><div><h2 id="more-title">More projects</h2></div></header>
+    <ul class="project-list">
+      <li class="here"><a href="../roepinn/index.html" aria-current="page"><span class="kind">You are here</span><h3>Shock-capturing RoePINN</h3><p>Data-free control-volume PINN with Roe&ndash;Harten flux for dam-break and flood waves.</p></a></li>
+      <li><a href="../inverse-pinns-vegetation/index.html"><span class="kind">Inverse PINN &amp; video abstract</span><h3>Vegetation drag from sparse data</h3><p>Map-aware inverse PINNs and boundary-paired gauges for vegetated open channels.</p><span class="go">Open the project</span></a></li>
+      <li><a href="../pinns/index.html"><span class="kind">PINNs overview</span><h3>Shallow-water PINNs</h3><p>Comparing the forward shock-capturing and inverse parameter-estimation frameworks.</p><span class="go">Open the overview</span></a></li>
+      <li><a href="../microplastics/index.html"><span class="kind">Two-scale GPU models</span><h3>Microplastic transport</h3><p>Particle-by-particle GPU simulation from vegetated laboratory flumes to the Ariake Sea.</p><span class="go">Open the project</span></a></li>
+      <li><a href="../constructed-wetland-surrogate/index.html"><span class="kind">CFD and machine learning</span><h3>Constructed wetland surrogate</h3><p>Rapid prediction of hydraulic efficiency and residence time in wetlands and ponds.</p><span class="go">Open the project</span></a></li>
+      <li><a href="../publications.html"><span class="kind">Publications</span><h3>Journal articles and theses</h3><p>Microplastic transport, environmental hydraulics, dense jets and physics-informed ML.</p><span class="go">See the list</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact">
+  <div class="wrap contact-inner reveal">
+    <h2>Interested in RoePINN?</h2>
+    <p>The manuscript is currently under review. Publication details and the code repository link will be posted here upon acceptance. For questions or collaboration, get in touch.</p>
+    <div class="actions">
+      <a class="btn btn-light" href="mailto:dgood006@uottawa.ca">dgood006@uottawa.ca <span aria-hidden="true">&rarr;</span></a>
+      <a class="textlink" href="../index.html">Main site</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name"><a href="../index.html">Danial Goodarzi, Ph.D.</a></p>
+      <p>Postdoctoral researcher, Department of Civil Engineering, University of Ottawa, Ottawa, Canada</p>
+      <p><a href="mailto:dgood006@uottawa.ca">dgood006@uottawa.ca</a></p>
+    </div>
+    <div>
+      <h4>Projects</h4>
+      <ul>
+        <li><a href="../microplastics/index.html">Microplastics</a></li>
+        <li><a href="../microplastic-simulator/index.html">Large scale: the Ariake Sea</a></li>
+        <li><a href="../vegetated-channel-microplastics/index.html">Small scale: vegetated channels</a></li>
+        <li><a href="../pinns/index.html">PINNs</a></li>
+        <li><a href="../roepinn/index.html">Forward PINN: RoePINN</a></li>
+        <li><a href="../inverse-pinns-vegetation/index.html">Inverse PINN: vegetation drag</a></li>
+        <li><a href="../flood-modeling/index.html">Flood modeling</a></li>
+        <li><a href="../constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a></li>
+        <li><a href="../dense-jet-simulator/index.html">Dense jet simulator</a></li>
+        <li><a href="../ariake-instrument/index.html">Ariake survey instrument</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Elsewhere</h4>
+      <ul>
+        <li><a href="https://scholar.google.com/citations?user=inKDJywAAAAJ&amp;hl=en">Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0002-1621-5052">ORCID</a></li>
+        <li><a href="https://www.researchgate.net/profile/Danial-Goodarzi">ResearchGate</a></li>
+        <li><a href="https://github.com/HydroCFD">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/danial-goodarzi-59243a99">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>&copy; 2026 Danial Goodarzi</span><a href="https://github.com/HydroCFD/HydroCFD.github.io">Site source on GitHub</a></div>
+</footer>
+
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="../js/site.js?v=20261111c"></script>
+<script type="module" src="main.js?v=20261223a"></script>
+</body>
+</html>

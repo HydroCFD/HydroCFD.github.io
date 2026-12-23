@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics-Informed Neural Networks (PINNs) | Danial Goodarzi</title>
+<meta name="description" content="Physics-informed neural networks for shallow-water hydraulics: RoePINN for data-free shock-dominated dam-break and flood flows, and map-aware inverse PINNs for flow prediction and vegetation drag estimation from sparse measurements.">
+<meta name="theme-color" content="#f2ede3">
+<link rel="canonical" href="https://hydrocfd.github.io/pinns/index.html">
+<link rel="icon" href="../favicon.ico">
+<meta property="og:title" content="Physics-Informed Neural Networks for Shallow-Water Hydraulics">
+<meta property="og:description" content="Control-volume RoePINN for shock-dominated dam-break and flood waves, and map-aware inverse PINNs for estimating vegetation drag from sparse gauges.">
+<meta property="og:image" content="https://hydrocfd.github.io/inverse-pinns-vegetation/assets/video_abstract_poster.webp">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=20261223a">
+<link rel="stylesheet" href="hub.css?v=20261223a">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html">Danial Goodarzi</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
+    <nav id="site-links" aria-label="Main navigation">
+      <div class="nav-group">
+        <a class="nav-top" href="../index.html#research">Research</a>
+        <div class="nav-sub">
+          <a href="../index.html#research">Research areas</a>
+          <a href="../index.html#projects">All projects</a>
+          <a href="../constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a>
+          <a href="../dense-jet-simulator/index.html">Dense jet simulator</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top" href="../microplastics/index.html">Microplastics</a>
+        <div class="nav-sub">
+          <a href="../microplastics/index.html">Overview of the two scales</a>
+          <a href="../microplastic-simulator/index.html"><b>Large scale</b>Ariake Sea</a>
+          <a href="../vegetated-channel-microplastics/index.html"><b>Small scale</b>Vegetated channels</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-top active" href="../pinns/index.html">PINNs</a>
+        <div class="nav-sub">
+          <a href="../pinns/index.html" class="active" aria-current="page">Overview of the two problems</a>
+          <a href="../roepinn/index.html"><b>Forward problem</b>Shock-capturing RoePINN</a>
+          <a href="../inverse-pinns-vegetation/index.html"><b>Inverse problem</b>Vegetation drag from sparse data</a>
+        </div>
+      </div>
+      <a href="../flood-modeling/index.html">Flood Modeling</a>
+      <a href="../publications.html">Publications</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="nav-progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <canvas class="hero-gl" id="hero-gl" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="hero-content">
+    <p class="overline">Research project <span>on physics-informed neural networks</span></p>
+    <h1>Shallow-water physics inside the <em>network</em>.</h1>
+    <hr>
+    <p class="hero-title">Two complementary directions for open-channel and flood hydraulics: a data-free control-volume PINN that resolves moving hydraulic shocks, and a map-aware inverse PINN that infers vegetation drag and 2D flow fields from sparse gauges.</p>
+    <div class="actions scale-actions">
+      <a class="btn" href="../roepinn/index.html">Forward: shock-capturing RoePINN <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-ghost" href="../inverse-pinns-vegetation/index.html">Inverse: vegetation drag <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+  <figure class="hero-key" aria-hidden="true">
+    <span class="key-dot ink"></span> reservoir drawdown
+    <span class="key-dot red"></span> shock &amp; CV stencil
+    <span class="key-dot blue"></span> downstream reach
+  </figure>
+  <p class="hero-caption">A dam-break wave advancing through a converging&ndash;diverging channel, tracked by a local control-volume stencil.</p>
+  <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+</section>
+
+<!-- ================= TWO PROBLEMS ================= -->
+<section class="sec" id="problems">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">I</span>
+      <div>
+        <h2>Two problems of shallow-water hydraulics</h2>
+        <p class="lede">Standard physics-informed neural networks fail in two regimes that matter most in hydraulic engineering: sharp moving shocks where pointwise derivatives break down, and localized resistance patches where sparse random gauges miss the boundary jump. Each study addresses one of these regimes.</p>
+      </div>
+    </header>
+
+    <div class="scales reveal">
+      <a class="scale-card" href="../roepinn/index.html">
+        <span class="scale-img"><img src="assets/roepinn-channel.webp" alt="Conceptual schematic of the variable-width cross-section-integrated open-channel system in RoePINN" width="1200" height="746"></span>
+        <span class="scale-body">
+          <span class="scale-tag">Forward problem <span>under review</span></span>
+          <h3>RoePINN for shock-dominated flows</h3>
+          <p>A data-free control-volume physics-informed neural network with a Roe&ndash;Harten numerical flux for dam-break and flood waves in channels of arbitrary cross section.</p>
+          <ul>
+            <li>Integral conservation balance on a CFL-consistent space-time stencil, without automatic differentiation</li>
+            <li>Roe characteristic wave decomposition with Harten entropy fix near critical transitions</li>
+            <li>General algebraic closures for rectangular, trapezoidal and surveyed river cross sections</li>
+            <li>Tested against Stoker and Ritter exact solutions, Bellos laboratory flume, dry beds and a 5 km river flood</li>
+          </ul>
+          <span class="go">Open the RoePINN page</span>
+        </span>
+      </a>
+      <a class="scale-card" href="../inverse-pinns-vegetation/index.html">
+        <span class="scale-img"><img src="assets/inverse-vegetation.webp" alt="Longitudinal and plan-view schematic of vegetated shallow-water flow with boundary-paired measurement stations" width="1200" height="969"></span>
+        <span class="scale-body">
+          <span class="scale-tag">Inverse problem <span>manuscript in preparation</span></span>
+          <h3>Vegetation drag from sparse gauges</h3>
+          <p>A map-aware inverse PINN benchmark for reconstructing flow depth and velocity and estimating the canopy-drag parameter &lambda; = C<sub>D</sub>a from sparse, noisy observations.</p>
+          <ul>
+            <li>Infers canopy drag and 1D/2D flow fields without inflow discharge, boundary conditions or a mesh</li>
+            <li>Map-aware input I(x, y) and boundary-paired gauges cut 50-point patch drag error from ~44% to ~4%</li>
+            <li>Fisher information maps and a self-contained PINN sensitivity network guide gauge placement</li>
+            <li>Assessed across 61,000+ PINN trainings, two laboratory flumes, and an embedded video abstract</li>
+          </ul>
+          <span class="go">Open the inverse PINN page</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section class="sec tint" id="comparison">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="numeral">II</span>
+      <div>
+        <h2>Forward shock resolution and inverse field inference</h2>
+        <p class="lede">Together, the two studies cover forward simulation without data and inverse parameter identification without boundary conditions.</p>
+      </div>
+    </header>
+
+    <figure class="duality-schem reveal">
+      <svg viewBox="0 0 1080 210" role="img" aria-label="Schematic contrasting the forward data-free RoePINN solver and the inverse map-aware vegetation PINN">
+        <!-- Left panel: Forward RoePINN -->
+        <rect x="8" y="12" width="510" height="186" fill="#f7f3eb" stroke="#141414" stroke-width="1.2"/>
+        <text x="28" y="40" font-family="Public Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#e4572e">FORWARD SOLVER &middot; DATA-FREE</text>
+        <text x="28" y="66" font-family="Newsreader, Georgia, serif" font-size="22" fill="#141414">RoePINN: Geometry + IC/BC &rarr; Shock Flow</text>
+        <line x1="28" y1="80" x2="498" y2="80" stroke="#cbc2b2" stroke-width="1"/>
+        <!-- Inputs box -->
+        <rect x="28" y="96" width="136" height="82" fill="#f2ede3" stroke="#141414" stroke-width="1"/>
+        <text x="40" y="118" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#141414">Known inputs</text>
+        <text x="40" y="138" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="#45413b">B(x), z_b(x), n_M</text>
+        <text x="40" y="156" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Initial &amp; boundary</text>
+        <text x="40" y="170" font-family="Public Sans, sans-serif" font-size="11.5" fill="#e4572e">Zero labeled data</text>
+        <!-- Arrow -->
+        <path d="M170 137H198m-6-5 6 5-6 5" fill="none" stroke="#e4572e" stroke-width="1.6"/>
+        <!-- Core operator -->
+        <rect x="204" y="96" width="150" height="82" fill="#f2ede3" stroke="#e4572e" stroke-width="1.4"/>
+        <text x="216" y="118" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#141414">CV Roe&ndash;Harten loss</text>
+        <text x="216" y="138" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Upwind wave flux</text>
+        <text x="216" y="154" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Harten entropy fix</text>
+        <text x="216" y="170" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">CFL stencil (no AD)</text>
+        <!-- Arrow -->
+        <path d="M360 137H388m-6-5 6 5-6 5" fill="none" stroke="#e4572e" stroke-width="1.6"/>
+        <!-- Output -->
+        <rect x="394" y="96" width="106" height="82" fill="#f2ede3" stroke="#141414" stroke-width="1"/>
+        <text x="406" y="118" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#141414">Predicted</text>
+        <text x="406" y="140" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#2643b8">h(x, t), u(x, t)</text>
+        <text x="406" y="158" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Sharp shocks</text>
+        <text x="406" y="172" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">14 ms query</text>
+
+        <!-- Right panel: Inverse Vegetation PINN -->
+        <rect x="562" y="12" width="510" height="186" fill="#f7f3eb" stroke="#141414" stroke-width="1.2"/>
+        <text x="582" y="40" font-family="Public Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#66772a">INVERSE SOLVER &middot; SPARSE GAUGES</text>
+        <text x="582" y="66" font-family="Newsreader, Georgia, serif" font-size="22" fill="#141414">Map-Aware PINN: Sparse Data &rarr; Drag &amp; Flow</text>
+        <line x1="582" y1="80" x2="1052" y2="80" stroke="#cbc2b2" stroke-width="1"/>
+        <!-- Inputs box -->
+        <rect x="582" y="96" width="138" height="82" fill="#f2ede3" stroke="#141414" stroke-width="1"/>
+        <text x="594" y="118" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#141414">Sparse gauges</text>
+        <text x="594" y="138" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="#45413b">(h, u, v), z_b, n, I</text>
+        <text x="594" y="156" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Paired across edge</text>
+        <text x="594" y="170" font-family="Public Sans, sans-serif" font-size="11.5" fill="#e4572e">No Q_in or BCs</text>
+        <!-- Arrow -->
+        <path d="M726 137H754m-6-5 6 5-6 5" fill="none" stroke="#66772a" stroke-width="1.6"/>
+        <!-- Core operator -->
+        <rect x="760" y="96" width="146" height="82" fill="#f2ede3" stroke="#66772a" stroke-width="1.4"/>
+        <text x="772" y="118" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#141414">Map-aware PINN</text>
+        <text x="772" y="138" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Inputs (x, y, I)</text>
+        <text x="772" y="154" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">2-phase Adam</text>
+        <text x="772" y="170" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">1D &amp; 2D SWEs</text>
+        <!-- Arrow -->
+        <path d="M912 137H940m-6-5 6 5-6 5" fill="none" stroke="#66772a" stroke-width="1.6"/>
+        <!-- Output -->
+        <rect x="946" y="96" width="108" height="82" fill="#f2ede3" stroke="#141414" stroke-width="1"/>
+        <text x="958" y="118" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#141414">Inferred</text>
+        <text x="958" y="140" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#e4572e">&lambda; = C_D a</text>
+        <text x="958" y="158" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="13.5" fill="#2643b8">+ h, u, v field</text>
+        <text x="958" y="172" font-family="Public Sans, sans-serif" font-size="11.5" fill="#45413b">Diagnostic check</text>
+      </svg>
+      <figcaption><span>Architecture</span> Complementary shallow-water PINN formulations: forward shock-capturing simulation from initial and boundary conditions without labeled data (left), and inverse canopy-drag and flow-field identification from sparse gauges without discharge or boundary conditions (right).</figcaption>
+    </figure>
+
+    <div class="comp-wrap reveal">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th><span>Paper 1 &middot; Under review</span>RoePINN (Forward Shock Solver)</th>
+            <th><span>Paper 2 &middot; In preparation</span>Map-Aware Inverse PINN (Vegetation Drag)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Hydraulic regime</th>
+            <td>Unsteady, shock-dominated dam-break waves, wet&ndash;dry fronts, and river-scale flood propagation.</td>
+            <td>Steady 1D and 2D open-channel and floodplain flows through emergent and submerged vegetation canopies.</td>
+          </tr>
+          <tr>
+            <th>Governing system</th>
+            <td>Cross-section-integrated 1D shallow water equations in conserved variables (<i>A</i>, <i>Q</i>) with wall-pressure, bed-slope and Manning sources.</td>
+            <td>1D and 2D shallow water equations with Manning bed friction and stem-array canopy drag <i>S<sub>v</sub></i> parameterized by &lambda; = <i>C<sub>D</sub>a</i> and <i>h</i><sub>veg</sub>.</td>
+          </tr>
+          <tr>
+            <th>Data &amp; boundary inputs</th>
+            <td><b>Fully data-free</b>: uses only channel geometry, initial state, and boundary conditions (no reference CFD data in training).</td>
+            <td><b>Boundary-free &amp; mesh-free</b>: uses sparse, noisy (<i>h</i>, <i>u</i>, <i>v</i>) point measurements, bed <i>z<sub>b</sub></i>, Manning <i>n</i>, and canopy map <i>I</i>(<i>x</i>, <i>y</i>), without discharge <i>Q</i><sub>in</sub> or boundary conditions.</td>
+          </tr>
+          <tr>
+            <th>Key methodological advance</th>
+            <td>Replaces pointwise automatic differentiation with a conservative space-time control-volume residual using a <b>Roe&ndash;Harten numerical flux</b>, CFL-selected stencil, face-split lake-at-rest wall source, and four interchangeable cross-section closures.</td>
+            <td>Embeds the canopy indicator <i>I</i>(<i>x</i>, <i>y</i>) directly as a <b>map-aware network input</b>, pairs gauges across canopy edges, derives Fisher information maps via a linearized sensitivity network, and introduces a truth-free momentum-residual diagnostic.</td>
+          </tr>
+          <tr>
+            <th>Headline accuracy</th>
+            <td>Reduces relative <i>L</i><sub>2</sub> error by <b>~59% in depth</b> and <b>~62% in velocity</b> vs. standard PINN; &lt;0.9% depth error on Bellos flume; 0.67% on trapezoidal channel; 0.68% on dry-bed Ritter problem.</td>
+            <td>Uniform canopy &lambda; to <b>0.5&ndash;0.6%</b> from 5 points; 2D patch &amp; strip &lambda; to <b>3.8&ndash;4.0%</b> from 50 paired points (vs. 44% random); laboratory flume depth to <b>~2%</b> and unused-station velocity to <b>3&ndash;6%</b>.</td>
+          </tr>
+          <tr>
+            <th>Authors</th>
+            <td>Danial Goodarzi &amp; Abdolmajid Mohammadian (University of Ottawa).</td>
+            <td>Danial Goodarzi, Abdolmajid Mohammadian (University of Ottawa) &amp; Soroush Abolfathi (University of Warwick).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MEDIA & CODE ================= -->
+<section class="more" aria-labelledby="tools-title">
+  <div class="wrap">
+    <header class="sec-head"><span class="numeral">III</span><div><h2 id="tools-title">Video abstract, code policy &amp; related pages</h2></div></header>
+    <ul class="project-list">
+      <li><a href="../inverse-pinns-vegetation/index.html#video-abstract"><span class="kind">Video abstract (1:20)</span><h3>Inverse PINNs in vegetated channels</h3><p>Watch the eight-part visual summary covering the map-aware network, boundary-paired gauges, Fisher information maps, and flume validation.</p><span class="go">Watch the video abstract</span></a></li>
+      <li><a href="../roepinn/index.html#method"><span class="kind">Control-volume PINN</span><h3>Roe&ndash;Harten residual &amp; cross-section closures</h3><p>Explore how upwind Riemann fluxes and four algebraic section closures enable shock-capturing PINNs in rectangular and trapezoidal channels.</p><span class="go">Explore RoePINN</span></a></li>
+      <li><a href="../constructed-wetland-surrogate/index.html"><span class="kind">CFD and machine learning</span><h3>Constructed wetland surrogate</h3><p>GPU shallow-water simulation of 3,000 wetland layouts paired with physics-constrained residence-time neural surrogates.</p><span class="go">Open the project</span></a></li>
+    </ul>
+    <div class="note-box reveal">
+      <strong>Source code release policy.</strong> As both manuscripts are currently under review or in final preparation, the PyTorch training codes, finite-volume reference solvers, and benchmark generators are held prior to publication and will be released in public GitHub repositories once each paper appears in print.
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact">
+  <div class="wrap contact-inner reveal">
+    <h2>Interested in physics-informed hydraulics?</h2>
+    <p>For questions about RoePINN, inverse hydrometric network design, or collaboration on flood and environmental flow modeling, get in touch.</p>
+    <div class="actions">
+      <a class="btn btn-light" href="mailto:dgood006@uottawa.ca">dgood006@uottawa.ca <span aria-hidden="true">&rarr;</span></a>
+      <a class="textlink" href="../index.html">Main site</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name"><a href="../index.html">Danial Goodarzi, Ph.D.</a></p>
+      <p>Postdoctoral researcher, Department of Civil Engineering, University of Ottawa, Ottawa, Canada</p>
+      <p><a href="mailto:dgood006@uottawa.ca">dgood006@uottawa.ca</a></p>
+    </div>
+    <div>
+      <h4>Projects</h4>
+      <ul>
+        <li><a href="../microplastics/index.html">Microplastics</a></li>
+        <li><a href="../microplastic-simulator/index.html">Large scale: the Ariake Sea</a></li>
+        <li><a href="../vegetated-channel-microplastics/index.html">Small scale: vegetated channels</a></li>
+        <li><a href="../pinns/index.html">PINNs</a></li>
+        <li><a href="../roepinn/index.html">Forward PINN: RoePINN</a></li>
+        <li><a href="../inverse-pinns-vegetation/index.html">Inverse PINN: vegetation drag</a></li>
+        <li><a href="../flood-modeling/index.html">Flood modeling</a></li>
+        <li><a href="../constructed-wetland-surrogate/index.html">Constructed wetland surrogate</a></li>
+        <li><a href="../dense-jet-simulator/index.html">Dense jet simulator</a></li>
+        <li><a href="../ariake-instrument/index.html">Ariake survey instrument</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Elsewhere</h4>
+      <ul>
+        <li><a href="https://scholar.google.com/citations?user=inKDJywAAAAJ&amp;hl=en">Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0002-1621-5052">ORCID</a></li>
+        <li><a href="https://www.researchgate.net/profile/Danial-Goodarzi">ResearchGate</a></li>
+        <li><a href="https://github.com/HydroCFD">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/danial-goodarzi-59243a99">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>&copy; 2026 Danial Goodarzi</span><a href="https://github.com/HydroCFD/HydroCFD.github.io">Site source on GitHub</a></div>
+</footer>
+
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="../js/site.js?v=20261111c"></script>
+<script type="module">
+  import { startHero } from '../js/3d/page.js';
+  startHero(() => import('../js/3d/dambreak.js?v=20261223a').then(m => m.initDamBreak), 'hero-gl', { shift: 5.2 });
+</script>
+</body>
+</html>
